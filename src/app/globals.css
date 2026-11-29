@@ -1,26 +1,86 @@
+/* ==============================================================
+ * Created & Owned by: officialum1
+ * Suite: umiskills
+ * Project: InlookMail.com (Distinctive Webmail & Admin Platform)
+ * ============================================================== */
+
 @import "tailwindcss";
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1e293b;
+  --inlook-primary: #2563eb;
+  --inlook-indigo: #4f46e5;
+  --inlook-hover: #1d4ed8;
+  --inlook-light: #eff6ff;
+  --inlook-border: #e2e8f0;
+  --inlook-subtle: #f8fafc;
+  --inlook-text-muted: #64748b;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Inlook subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Inlook Brand Gradients */
+.inlook-gradient {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+}
+
+.inlook-gradient-soft {
+  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+}
+
+.inlook-gradient-dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+}
+
+/* Active tab & selection styling */
+.inlook-active-tab {
+  color: #2563eb;
+  font-weight: 600;
+  border-bottom: 2px solid #2563eb;
+}
+
+.inlook-email-selected {
+  background-color: #f1f5f9 !important;
+  border-left: 3px solid #2563eb !important;
+}
+
+/* Pulse animation for new incoming emails */
+@keyframes highlightNew {
+  0% { background-color: #dbeafe; }
+  100% { background-color: #ffffff; }
+}
+
+.new-mail-pulse {
+  animation: highlightNew 2.5s ease-out;
 }

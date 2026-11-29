@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="inlookGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded App Background -->
+  <rect width="64" height="64" rx="16" fill="url(#inlookGrad)" />
+
+  <!-- Subtle Inner Border -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="rgba(255, 255, 255, 0.25)" stroke-width="1.5" />
+
+  <!-- Stylized Mailbox Envelope Base -->
+  <path d="M14 22C14 19.7909 15.7909 18 18 18H46C48.2091 18 50 19.7909 50 22V42C50 44.2091 48.2091 46 46 46H18C15.7909 46 14 44.2091 14 42V22Z" fill="rgba(255, 255, 255, 0.95)" />
+
+  <!-- Envelope Fold Flap Lines -->
+  <path d="M14 20L32 34L50 20" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+  <!-- Dynamic Security Lightning / Key Badge in Center -->
+  <path d="M33.5 25L26 35H32L30.5 43L38 33H32L33.5 25Z" fill="url(#boltGrad)" stroke="#1e1b4b" stroke-width="1" stroke-linejoin="round" />
+</svg>

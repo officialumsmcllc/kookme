@@ -1,0 +1,260 @@
+/* ==============================================================
+ * Created & Owned by: officialum1
+ * Suite: umiskills
+ * Project: InlookMail.com (Outlook-Style Webmail Platform)
+ * ============================================================== */
+
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  Search,
+  Copy,
+  Check,
+  RefreshCw,
+  Bell,
+  BellOff,
+  Zap,
+  SlidersHorizontal,
+  Mail,
+  Shield,
+  Settings,
+  LogOut,
+  User,
+  Server,
+} from "lucide-react";
+
+interface TopHeaderProps {
+  currentMailbox: string;
+  onSelectMailbox: (address: string) => void;
+  onOpenMailboxModal: () => void;
+  onOpenImapModal?: () => void;
+  onOpenHotmailModal?: () => void;
+  onOpenGoogleOAuthModal?: () => void;
+  onRefresh: () => void;
+  onSimulateIncoming: () => void;
+  isRefreshing: boolean;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  onSearchChange: (query: string) => void;
+  searchQuery: string;
+  currentUser?: { name: string; email: string; role: string } | null;
+  onSignOut?: () => void;
+}
+
+export const TopHeader: React.FC<TopHeaderProps> = ({
+  currentMailbox,
+  onOpenMailboxModal,
+  onOpenImapModal,
+  onOpenHotmailModal,
+  onOpenGoogleOAuthModal,
+  onRefresh,
+  onSimulateIncoming,
+  isRefreshing,
+  soundEnabled,
+  onToggleSound,
+  onSearchChange,
+  searchQuery,
+  currentUser,
+  onSignOut,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(currentMailbox);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <header className="h-[48px] bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white flex items-center justify-between px-3 select-none z-30 shadow-md">
+      {/* Left: App Brand & Custom Emblem */}
+      <div className="flex items-center gap-3">
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-2 cursor-pointer">
+          <div className="w-7 h-7 bg-white rounded-lg flex items-center justify-center text-blue-600 font-bold text-xs shadow-md">
+            <Mail className="w-4 h-4 text-blue-600" />
+          </div>
+          <div className="flex flex-col">
+            <div className="flex items-center gap-1.5 leading-none">
+              <span className="font-bold text-base tracking-tight text-white">InlookMail</span>
+              <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-mono text-white font-medium">
+                .com
+              </span>
+            </div>
+            <span className="text-[9px] text-white/80 leading-none mt-0.5">
+              Webmail Suite
+            </span>
+          </div>
+        </Link>
+      </div>
+
+      {/* Middle: Outlook Search Bar & Mailbox Fast Bar */}
+      <div className="flex items-center gap-3 flex-1 max-w-2xl mx-4">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            placeholder="Search mail, sender, or OTP (Ctrl + E)"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="w-full h-[32px] pl-9 pr-8 bg-white text-[#201f1e] text-xs rounded-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white/40 shadow-inner"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => onSearchChange("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        {/* Current Active Mailbox Capsule */}
+        <div className="flex items-center bg-white/15 text-white rounded-lg px-2.5 py-1 text-xs border border-white/20 shadow-xs backdrop-blur-xs">
+          <span className="font-mono text-[11px] font-medium mr-2 max-w-[170px] truncate" title={currentMailbox}>
+            {currentMailbox}
+          </span>
+          <button
+            onClick={handleCopyEmail}
+            className="p-1 hover:bg-white/20 rounded transition-all text-white flex items-center gap-1"
+            title="Copy email address"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-green-300" />
+                <span className="text-[10px] text-green-200">Copied</span>
+              </>
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+          </button>
+          <div className="w-[1px] h-3 bg-white/30 mx-1.5" />
+          <button
+            onClick={onOpenMailboxModal}
+            className="hover:bg-white/20 p-1 rounded transition-colors"
+            title="Switch or create private inboxes"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Right Tools & Actions */}
+      <div className="flex items-center gap-1.5">
+        {/* Microsoft Hotmail & Outlook Fast Connector */}
+        <button
+          onClick={onOpenHotmailModal}
+          className="flex items-center gap-1.5 px-3 py-1 bg-blue-500 hover:bg-blue-400 text-white font-semibold text-xs rounded transition-all shadow-xs cursor-pointer border border-blue-300/40"
+          title="Connect External Hotmail / Outlook to receive OTPs in 1 second"
+        >
+          <Mail className="w-3.5 h-3.5 text-white" />
+          <span className="hidden sm:inline text-[11px]">Connect Hotmail / Outlook</span>
+        </button>
+
+        {/* Manual Refresh */}
+        <button
+          onClick={onRefresh}
+          className="p-2 hover:bg-[#106ebe] rounded transition-colors text-white"
+          title="Refresh Inbox"
+        >
+          <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-white" : ""}`} />
+        </button>
+
+        {/* Sound Alert Toggle */}
+        <button
+          onClick={onToggleSound}
+          className="p-2 hover:bg-[#106ebe] rounded transition-colors text-white"
+          title={soundEnabled ? "Notification sound enabled" : "Notification sound muted"}
+        >
+          {soundEnabled ? (
+            <Bell className="w-4 h-4 text-white" />
+          ) : (
+            <BellOff className="w-4 h-4 text-white/60" />
+          )}
+        </button>
+
+        {/* User Profile Avatar with Dropdown */}
+        <div className="relative">
+          <div
+            onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+            className="ml-1 w-8 h-8 rounded-full bg-[#106ebe] border-2 border-white/60 flex items-center justify-center text-xs font-bold cursor-pointer hover:border-white transition-all shadow-xs"
+            title={currentUser?.name || "Inlook User"}
+          >
+            <span>{currentUser?.name ? currentUser.name.slice(0, 2).toUpperCase() : "UM"}</span>
+          </div>
+
+          {profileDropdownOpen && (
+            <div className="absolute right-0 top-full mt-2 w-56 bg-white text-[#201f1e] rounded shadow-xl border border-[#edebe9] py-2 z-50 text-xs">
+              <div className="px-4 py-2 border-b border-[#edebe9]">
+                <div className="font-bold text-sm text-[#201f1e]">
+                  {currentUser?.name || "Inlook User"}
+                </div>
+                <div className="text-[11px] text-[#605e5c] font-mono truncate">
+                  {currentUser?.email || currentMailbox}
+                </div>
+              </div>
+
+              <div className="py-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    onOpenImapModal?.();
+                  }}
+                  className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e] cursor-pointer"
+                >
+                  <Server className="w-4 h-4 text-blue-600" />
+                  <span>IMAP &amp; SMTP Settings</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    onOpenHotmailModal?.();
+                  }}
+                  className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e] cursor-pointer"
+                >
+                  <Mail className="w-4 h-4 text-blue-600" />
+                  <span>Connect Hotmail &amp; Outlook</span>
+                </button>
+                <Link
+                  href="/login"
+                  className="flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e]"
+                  onClick={() => setProfileDropdownOpen(false)}
+                >
+                  <User className="w-4 h-4 text-[#605e5c]" />
+                  <span>Switch Account / Sign In</span>
+                </Link>
+                <Link
+                  href="/signup"
+                  className="flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e]"
+                  onClick={() => setProfileDropdownOpen(false)}
+                >
+                  <span>Create new Inlook account</span>
+                </Link>
+              </div>
+
+              {onSignOut && (
+                <div className="pt-1 border-t border-[#edebe9]">
+                  <button
+                    onClick={() => {
+                      setProfileDropdownOpen(false);
+                      onSignOut();
+                    }}
+                    className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-red-50 text-red-600 font-medium"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};
