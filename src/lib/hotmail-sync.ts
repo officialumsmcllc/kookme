@@ -7,6 +7,7 @@
 import { mailStore } from "./mail-store";
 import { Email } from "./types";
 import { execFile } from "child_process";
+import fs from "fs";
 import path from "path";
 import util from "util";
 
@@ -17,6 +18,21 @@ export interface HotmailCredentials {
   password?: string;
   refreshToken?: string;
   clientId?: string;
+  recoveryEmail?: string;
+  recoveryPassword?: string;
+}
+
+export interface LinkedHotmailAccount {
+  email: string;
+  password?: string;
+  refreshToken?: string;
+  clientId?: string;
+  recoveryEmail?: string;
+  recoveryPassword?: string;
+  addedAt?: string;
+  lastSyncTime?: number;
+  status?: "connected" | "error";
+  lastError?: string;
 }
 
 export interface HotmailSyncResult {
@@ -33,6 +49,82 @@ export interface HotmailSyncResult {
 // Global Microsoft Public Client ID (Officially recognized by Microsoft Azure for Outlook/Office365)
 export const DEFAULT_MICROSOFT_CLIENT_ID =
   "9e5f94bc-e8a4-4e73-b8be-63364c29d753";
+
+const LINKED_ACCOUNTS_FILE = path.join(process.cwd(), "data", "linked_accounts.json");
+
+export function getLinkedAccounts(): LinkedHotmailAccount[] {
+  try {
+    if (!fs.existsSync(LINKED_ACCOUNTS_FILE)) {
+      return [];
+    }
+    const content = fs.readFileSync(LINKED_ACCOUNTS_FILE, "utf-8");
+    return JSON.parse(content);
+  } catch (err) {
+    return [];
+  }
+}
+
+export function saveLinkedAccount(account: LinkedHotmailAccount) {
+  try {
+    const dir = path.dirname(LINKED_ACCOUNTS_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    const accounts = getLinkedAccounts();
+    const existingIndex = accounts.findIndex(
+      (a) => a.email.toLowerCase() === account.email.toLowerCase()
+    );
+    if (existingIndex >= 0) {
+      accounts[existingIndex] = {
+        ...accounts[existingIndex],
+        ...account,
+        lastSyncTime: account.lastSyncTime || accounts[existingIndex].lastSyncTime || Date.now(),
+      };
+    } else {
+      accounts.push({
+        ...account,
+        addedAt: account.addedAt || new Date().toISOString(),
+        lastSyncTime: account.lastSyncTime || Date.now(),
+        status: "connected",
+      });
+    }
+    fs.writeFileSync(LINKED_ACCOUNTS_FILE, JSON.stringify(accounts, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Error saving linked account:", err);
+  }
+}
+
+export function findLinkedAccount(email: string): LinkedHotmailAccount | undefined {
+  const accounts = getLinkedAccounts();
+  return accounts.find((a) => a.email.toLowerCase() === email.toLowerCase().trim());
+}
+
+export async function autoSyncLinkedAccountIfNeeded(email: string): Promise<boolean> {
+  const linked = findLinkedAccount(email);
+  if (!linked || !linked.refreshToken) {
+    return false;
+  }
+  const now = Date.now();
+  // Throttle auto-sync to once every 8 seconds
+  if (linked.lastSyncTime && now - linked.lastSyncTime < 8000) {
+    return false;
+  }
+
+  try {
+    await syncHotmailAccount({
+      email: linked.email,
+      password: linked.password,
+      refreshToken: linked.refreshToken,
+      clientId: linked.clientId,
+      recoveryEmail: linked.recoveryEmail,
+      recoveryPassword: linked.recoveryPassword,
+    });
+    return true;
+  } catch (err: any) {
+    console.error(`Auto-sync failed for ${linked.email}:`, err.message);
+    return false;
+  }
+}
 
 function extractOtp(text: string): string | undefined {
   const match = text.match(/\b([0-9]{4,8})\b/);
@@ -185,6 +277,18 @@ export async function syncHotmailAccount(
 
         fetchedEmails.push(added);
       }
+
+      // Permanently save and link this account so user never has to reconnect manually
+      saveLinkedAccount({
+        email,
+        password,
+        refreshToken: token,
+        clientId,
+        recoveryEmail: creds.recoveryEmail,
+        recoveryPassword: creds.recoveryPassword,
+        lastSyncTime: Date.now(),
+        status: "connected",
+      });
 
       return {
         success: true,

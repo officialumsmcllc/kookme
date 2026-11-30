@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# data & accounts
+/data/
+accounts.txt
+proxies.txt
+converted_tokens.txt
+master_accounts.txt
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

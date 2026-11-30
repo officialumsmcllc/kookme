@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { mailStore } from "@/lib/mail-store";
+import { getLinkedAccounts } from "@/lib/hotmail-sync";
 
 export async function GET(request: NextRequest) {
   const apiKey = request.headers.get("x-inlook-api-key") || request.headers.get("authorization");
@@ -16,10 +17,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: "Private API: Unauthorized access" }, { status: 401 });
   }
 
+  // Ensure all linked accounts are registered in mailStore
+  const linked = getLinkedAccounts();
+  for (const acc of linked) {
+    mailStore.createMailbox(acc.email);
+  }
+
   const mailboxes = mailStore.getMailboxes();
   return NextResponse.json({
     success: true,
     mailboxes,
+    linkedAccounts: linked.map((l) => ({
+      email: l.email,
+      status: l.status,
+      recoveryEmail: l.recoveryEmail,
+      lastSyncTime: l.lastSyncTime,
+    })),
   });
 }
 

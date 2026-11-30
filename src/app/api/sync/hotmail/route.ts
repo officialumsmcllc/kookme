@@ -13,13 +13,17 @@ export async function POST(request: NextRequest) {
     let email = body.email || "";
     let password = body.password || "";
     let refreshToken = body.refreshToken || body.token || "";
+    let recoveryEmail = body.recoveryEmail || "";
+    let recoveryPassword = body.recoveryPassword || password;
 
-    // Support combo format: email|pass or email|pass|token
+    // Support combo format: email|pass or email|pass|token or email|pass|token|recEmail|recPass
     if (body.combo && typeof body.combo === "string") {
       const parts = body.combo.split("|").map((p: string) => p.trim());
       if (parts[0]) email = parts[0];
       if (parts[1]) password = parts[1];
       if (parts[2]) refreshToken = parts[2];
+      if (parts[3]) recoveryEmail = parts[3];
+      if (parts[4]) recoveryPassword = parts[4];
     }
 
     if (!email) {
@@ -36,6 +40,8 @@ export async function POST(request: NextRequest) {
       email,
       password,
       refreshToken,
+      recoveryEmail,
+      recoveryPassword,
     });
 
     return NextResponse.json(result, { status: 200 });

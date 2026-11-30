@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mailStore } from "@/lib/mail-store";
 import { EmailFolder, EmailCategory } from "@/lib/types";
+import { autoSyncLinkedAccountIfNeeded } from "@/lib/hotmail-sync";
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,6 +23,9 @@ export async function GET(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // Auto-sync live emails from Microsoft Graph API if this is a linked Hotmail/Outlook account
+    await autoSyncLinkedAccountIfNeeded(mailbox).catch(() => {});
 
     const emails = mailStore.getEmails(mailbox, folder, category);
     return NextResponse.json({

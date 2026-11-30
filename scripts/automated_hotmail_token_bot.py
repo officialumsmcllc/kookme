@@ -114,14 +114,66 @@ def exchange_device_code_for_token(device_code, interval=5, max_wait=60):
             time.sleep(interval)
     return None
 
-def sync_to_inlookmail(email, password, refresh_token):
-    """Synchronizes the generated account directly into private InlookMail platform"""
+def save_to_linked_accounts_file(email, password, refresh_token, recovery_email=None):
+    """Directly guarantees account persistence in data/linked_accounts.json"""
     try:
-        combo = f"{email}|{password}|{refresh_token}"
+        data_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+        os.makedirs(data_dir, exist_ok=True)
+        file_path = os.path.join(data_dir, "linked_accounts.json")
+        accounts = []
+        if os.path.exists(file_path):
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    accounts = json.load(f)
+            except Exception:
+                accounts = []
+        
+        found = False
+        for acc in accounts:
+            if acc.get("email", "").lower() == email.lower():
+                acc["password"] = password
+                acc["refreshToken"] = refresh_token
+                acc["recoveryEmail"] = recovery_email or acc.get("recoveryEmail")
+                acc["recoveryPassword"] = password
+                acc["lastSyncTime"] = 0
+                acc["status"] = "connected"
+                found = True
+                break
+        if not found:
+            accounts.append({
+                "email": email,
+                "password": password,
+                "refreshToken": refresh_token,
+                "recoveryEmail": recovery_email,
+                "recoveryPassword": password,
+                "addedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "lastSyncTime": 0,
+                "status": "connected"
+            })
+        with open(file_path, "w", encoding="utf-8") as f:
+            json.dump(accounts, f, indent=2)
+        print(f"🔗 Permanent link established in data/linked_accounts.json for {email}!")
+    except Exception as e:
+        print(f"⚠️ Linked accounts json write notice: {e}")
+
+def sync_to_inlookmail(email, password, refresh_token, recovery_email=None):
+    """Synchronizes the generated account directly into private InlookMail platform"""
+    # 1. Direct file-level link
+    save_to_linked_accounts_file(email, password, refresh_token, recovery_email)
+
+    # 2. Local API sync call
+    try:
+        combo = f"{email}|{password}|{refresh_token}|{recovery_email or ''}|{password}"
         r = requests.post(
             f"{INLOOK_API_URL}/api/sync/hotmail",
             headers={"Content-Type": "application/json", "x-inlook-api-key": INLOOK_ADMIN_TOKEN},
-            json={"combo": combo},
+            json={
+                "email": email,
+                "password": password,
+                "refreshToken": refresh_token,
+                "recoveryEmail": recovery_email,
+                "combo": combo
+            },
             timeout=10
         )
         if r.status_code == 200:
@@ -267,7 +319,7 @@ def process_single_account(email, password, proxy=None, headless=True):
         
         if refresh_token:
             print("🔥🔥🔥 SUCCESS! LIVE REFRESH TOKEN EXTRACTED!")
-            sync_to_inlookmail(email, password, refresh_token)
+            sync_to_inlookmail(email, password, refresh_token, recovery_email_used)
             
             result_data = {
                 "email": email,
