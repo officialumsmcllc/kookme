@@ -8,8 +8,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "InlookMail.com - Outlook Webmail, Private Inboxes & Admin Suite",
-  description: "Next-gen private webmail platform for InlookMail.com with authentic white theme, instant inboxes, and automatic OTP extraction.",
+  title: "InlookLive.com - Outlook Webmail, Private Inboxes & Admin Suite",
+  description: "Next-gen private webmail platform for InlookLive.com with authentic white theme, instant inboxes, and automatic OTP extraction.",
   icons: {
     icon: [
       { url: "/favicon.ico?v=3", sizes: "any" },

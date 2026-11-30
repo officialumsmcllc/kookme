@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     // Security check: Guard against unauthorized external bot harvesting
     const apiKey = request.headers.get("x-inlook-api-key") || request.headers.get("authorization");
     const referer = request.headers.get("referer") || "";
-    const isInternalApp = referer.includes("localhost") || referer.includes("inlookmail.com");
+    const isInternalApp = referer.includes("localhost") || referer.includes("inlooklive.com") || referer.includes("inlook");
 
     if (!isInternalApp && !apiKey) {
       return NextResponse.json(

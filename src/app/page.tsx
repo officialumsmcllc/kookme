@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Official High-Converting Landing Page)
+ * Project: InlookLive.com (Official High-Converting Landing Page)
  * ============================================================== */
 
 "use client";
@@ -65,8 +65,8 @@ export default function LandingPage() {
 
   const faqs = [
     {
-      q: "Is InlookMail a temporary disposable email or a permanent webmail service?",
-      a: "InlookMail is a full-fledged, permanent webmail platform. Your inboxes, folders, and stored emails are permanently preserved under your private account on our MySQL database cluster.",
+      q: "Is InlookLive a temporary disposable email or a permanent webmail service?",
+      a: "InlookLive is a full-fledged, permanent webmail platform. Your inboxes, folders, and stored emails are permanently preserved under your private account on our MySQL database cluster.",
     },
     {
       q: "How does the sub-100ms OTP auto-extraction engine work?",
@@ -74,15 +74,15 @@ export default function LandingPage() {
     },
     {
       q: "Can I create multiple inboxes or custom handles?",
-      a: "Yes! InlookMail allows users to switch between multiple aliases and dynamically generate custom mailboxes on @inlookmail.com with zero configuration.",
+      a: "Yes! InlookLive allows users to switch between multiple aliases and dynamically generate custom mailboxes on @inlooklive.com with zero configuration.",
     },
     {
       q: "Is there a developer REST API for bots and automation?",
-      a: "Absolutely. InlookMail provides complete JSON REST endpoints (/api/mailboxes, /api/emails, /api/otp) allowing automated QA test suites, Discord bots, and Python scripts to spin up inboxes and poll verification tokens programmatically.",
+      a: "Absolutely. InlookLive provides complete JSON REST endpoints (/api/mailboxes, /api/emails, /api/otp) allowing automated QA test suites, Discord bots, and Python scripts to spin up inboxes and poll verification tokens programmatically.",
     },
     {
       q: "Do you sell my data or display advertising?",
-      a: "Never. InlookMail operates under a strict Zero Ad Profiling policy. We never scan your private correspondence to build marketing profiles or display invasive banner ads.",
+      a: "Never. InlookLive operates under a strict Zero Ad Profiling policy. We never scan your private correspondence to build marketing profiles or display invasive banner ads.",
     },
   ];
 
@@ -116,7 +116,7 @@ export default function LandingPage() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900">InlookMail</span>
+              <span className="font-extrabold text-lg tracking-tight text-slate-900">InlookLive</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-bold">.com</span>
             </div>
             <span className="text-[9px] text-slate-400 font-medium">Outlook-Style Webmail</span>
@@ -150,7 +150,7 @@ export default function LandingPage() {
               <button
                 onClick={handleSignOut}
                 className="px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors cursor-pointer"
-                title="Sign out of InlookMail"
+                title="Sign out of InlookLive"
               >
                 Sign Out
               </button>
@@ -196,7 +196,7 @@ export default function LandingPage() {
 
           {/* Subtitle */}
           <p className="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed">
-            Permanent private inboxes on <strong>@inlookmail.com</strong> with instant verification code extraction, clean Outlook-inspired ergonomics, zero ad profiling, and developer REST APIs.
+            Permanent private inboxes on <strong>@inlooklive.com</strong> with instant verification code extraction, clean Outlook-inspired ergonomics, zero ad profiling, and developer REST APIs.
           </p>
 
           {/* Hero CTAs */}
@@ -269,9 +269,9 @@ export default function LandingPage() {
               <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
               <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              <span className="font-mono text-[11px] ml-2 text-white/90 font-medium">inlookmail.com &mdash; Live Webmail Preview</span>
+              <span className="font-mono text-[11px] ml-2 text-white/90 font-medium">inlooklive.com &mdash; Live Webmail Preview</span>
             </div>
-            <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">official@inlookmail.com</span>
+            <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded font-mono">official@inlooklive.com</span>
           </div>
 
           {/* Interactive Mock Body */}
@@ -376,7 +376,7 @@ export default function LandingPage() {
       <section id="features" className="py-20 bg-white border-y border-slate-200/80 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <span className="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Why InlookMail?</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Why InlookLive?</span>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               Engineered for Speed, Privacy &amp; Daily Reliability
             </h2>
@@ -426,7 +426,7 @@ export default function LandingPage() {
               </div>
               <h3 className="font-bold text-slate-900 text-base">Multi-Inbox Switcher</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Seamlessly generate custom handles or alternate inboxes under @inlookmail.com and switch between them in one authenticated session.
+                Seamlessly generate custom handles or alternate inboxes under @inlooklive.com and switch between them in one authenticated session.
               </p>
             </div>
 
@@ -455,16 +455,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. Comparison Table: InlookMail vs Others */}
+      {/* 6. Comparison Table: InlookLive vs Others */}
       <section id="comparison" className="py-20 px-6 sm:px-10 bg-[#f8fafc]">
         <div className="max-w-4xl mx-auto space-y-10">
           <div className="text-center space-y-3">
             <span className="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Side-By-Side Comparison</span>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-              Why Users Choose InlookMail
+              Why Users Choose InlookLive
             </h2>
             <p className="text-xs sm:text-sm text-slate-500">
-              How InlookMail outclasses legacy email and temporary inbox generators.
+              How InlookLive outclasses legacy email and temporary inbox generators.
             </p>
           </div>
 
@@ -474,7 +474,7 @@ export default function LandingPage() {
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-mono">
                   <tr>
                     <th className="p-4 font-semibold">Platform Capability</th>
-                    <th className="p-4 font-bold text-blue-600 bg-blue-50/60">InlookMail.com</th>
+                    <th className="p-4 font-bold text-blue-600 bg-blue-50/60">InlookLive.com</th>
                     <th className="p-4 font-semibold">Gmail / Outlook</th>
                     <th className="p-4 font-semibold">Disposable Temp Mail</th>
                   </tr>
@@ -558,13 +558,13 @@ export default function LandingPage() {
         <div className="max-w-3xl mx-auto space-y-5">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             {currentUser
-              ? "Your InlookMail inbox is active & waiting."
+              ? "Your InlookLive inbox is active & waiting."
               : "Ready to upgrade your webmail experience?"}
           </h2>
           <p className="text-sm text-blue-100 max-w-xl mx-auto">
             {currentUser
               ? `You are currently authenticated as ${currentUser.email}. Launch your webmail client to check incoming messages and verification codes.`
-              : "Get your private @inlookmail.com address in less than 30 seconds. No credit card, no phone number verification required."}
+              : "Get your private @inlooklive.com address in less than 30 seconds. No credit card, no phone number verification required."}
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             {currentUser ? (
@@ -612,7 +612,7 @@ export default function LandingPage() {
               <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">
                 <Mail className="w-4 h-4" />
               </div>
-              <span className="font-bold text-sm text-white">InlookMail.com</span>
+              <span className="font-bold text-sm text-white">InlookLive.com</span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
               Permanent private webmail, sub-100ms OTP verification extraction, and developer automation.
@@ -664,7 +664,7 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-6xl mx-auto pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
-          <div>&copy; 2026 InlookMail.com Enterprise. All rights reserved.</div>
+          <div>&copy; 2026 InlookLive.com Enterprise. All rights reserved.</div>
           <div>Protected by Sentinel Mail Security</div>
         </div>
       </footer>

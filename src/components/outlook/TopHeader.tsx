@@ -79,7 +79,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-base tracking-tight text-white">InlookMail</span>
+              <span className="font-bold text-base tracking-tight text-white">InlookLive</span>
               <span className="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-mono text-white font-medium">
                 .com
               </span>

@@ -51,7 +51,7 @@ export default function InlookWebmailApp() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
   const [broadcast, setBroadcast] = useState<{ active: boolean; message: string; type: string } | null>(null);
-  const [currentMailbox, setCurrentMailbox] = useState<string>("official@inlookmail.com");
+  const [currentMailbox, setCurrentMailbox] = useState<string>("official@inlooklive.com");
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
   const [currentFolder, setCurrentFolder] = useState<EmailFolder>("inbox");
   const [activeCategory, setActiveCategory] = useState<EmailCategory>("focused");

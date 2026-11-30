@@ -15,7 +15,7 @@ import {
   AuditLog,
 } from "./types";
 
-export const PRIMARY_DOMAIN = "inlookmail.com";
+export const PRIMARY_DOMAIN = "inlooklive.com";
 
 export function extractOtpCode(text: string): string | undefined {
   if (!text) return undefined;
@@ -44,7 +44,7 @@ export function extractVerificationLink(htmlOrText: string): string | undefined 
 const DEFAULT_USERS: User[] = [
   {
     id: "usr-admin",
-    email: "admin@inlookmail.com",
+    email: "admin@inlooklive.com",
     name: "System Administrator",
     password: "admin",
     role: "admin",
@@ -54,7 +54,7 @@ const DEFAULT_USERS: User[] = [
   },
   {
     id: "usr-official",
-    email: "official@inlookmail.com",
+    email: "official@inlooklive.com",
     name: "Inlook User",
     password: "password123",
     role: "user",
@@ -64,7 +64,7 @@ const DEFAULT_USERS: User[] = [
   },
   {
     id: "usr-user1",
-    email: "sarah.connor@inlookmail.com",
+    email: "sarah.connor@inlooklive.com",
     name: "Sarah Connor",
     password: "password123",
     role: "user",
@@ -74,7 +74,7 @@ const DEFAULT_USERS: User[] = [
   },
   {
     id: "usr-user2",
-    email: "alex.dev@inlookmail.com",
+    email: "alex.dev@inlooklive.com",
     name: "Alex Dev",
     password: "password123",
     role: "user",
@@ -86,27 +86,27 @@ const DEFAULT_USERS: User[] = [
 
 const DEFAULT_MAILBOXES: Mailbox[] = [
   {
-    address: "official@inlookmail.com",
+    address: "official@inlooklive.com",
     label: "Primary Inbox",
     createdAt: new Date().toISOString(),
   },
   {
-    address: "admin@inlookmail.com",
+    address: "admin@inlooklive.com",
     label: "Admin Headquarters",
     createdAt: new Date(Date.now() - 86400000).toISOString(),
   },
   {
-    address: "tester.782@inlookmail.com",
+    address: "tester.782@inlooklive.com",
     label: "Disposable Temp 1",
     createdAt: new Date(Date.now() - 3600000).toISOString(),
   },
   {
-    address: "sarah.connor@inlookmail.com",
+    address: "sarah.connor@inlooklive.com",
     label: "Personal Account",
     createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
   },
   {
-    address: "alex.dev@inlookmail.com",
+    address: "alex.dev@inlooklive.com",
     label: "Developer Workspace",
     createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
   },
@@ -115,10 +115,10 @@ const DEFAULT_MAILBOXES: Mailbox[] = [
 const INITIAL_EMAILS: Email[] = [
   {
     id: "mail-1",
-    mailbox: "official@inlookmail.com",
+    mailbox: "official@inlooklive.com",
     fromName: "Microsoft Account Team",
     fromEmail: "account-security-noreply@accountprotection.microsoft.com",
-    toEmail: "official@inlookmail.com",
+    toEmail: "official@inlooklive.com",
     subject: "Security code: 849201 for Microsoft services",
     preview: "Please use the security code below to complete sign-in to your Microsoft InlookMail account. Security code: 849201",
     bodyHtml: `
@@ -128,7 +128,7 @@ const INITIAL_EMAILS: Email[] = [
         <div style="margin: 24px 0; padding: 18px 24px; background-color: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px;">
           <span style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #2563eb; font-family: monospace;">849201</span>
         </div>
-        <p style="font-size: 13px; color: #64748b;">This code expires in 10 minutes. Delivered via inlookmail.com</p>
+        <p style="font-size: 13px; color: #64748b;">This code expires in 10 minutes. Delivered via inlooklive.com</p>
       </div>
     `,
     bodyText: "Please use this single-use code: 849201. This code expires in 10 minutes.",
@@ -143,10 +143,10 @@ const INITIAL_EMAILS: Email[] = [
   },
   {
     id: "mail-2",
-    mailbox: "official@inlookmail.com",
+    mailbox: "official@inlooklive.com",
     fromName: "Discord Security",
     fromEmail: "notifications@discord.com",
-    toEmail: "official@inlookmail.com",
+    toEmail: "official@inlooklive.com",
     subject: "Verify login from new browser location",
     preview: "Hey Inlook User! We detected a login to your account from a new IP location. Verification token: 512893",
     bodyHtml: `
@@ -170,10 +170,10 @@ const INITIAL_EMAILS: Email[] = [
   },
   {
     id: "mail-3",
-    mailbox: "official@inlookmail.com",
+    mailbox: "official@inlooklive.com",
     fromName: "OpenAI Platform",
     fromEmail: "support@openai.com",
-    toEmail: "official@inlookmail.com",
+    toEmail: "official@inlooklive.com",
     subject: "Your OpenAI API confirmation code is 392014",
     preview: "Welcome to OpenAI! Enter this verification code to complete your organization onboarding: 392014",
     bodyHtml: `
@@ -193,10 +193,10 @@ const INITIAL_EMAILS: Email[] = [
   },
   {
     id: "mail-admin-1",
-    mailbox: "admin@inlookmail.com",
+    mailbox: "admin@inlooklive.com",
     fromName: "Inlook Sentinel Node",
-    fromEmail: "sentinel@inlookmail.com",
-    toEmail: "admin@inlookmail.com",
+    fromEmail: "sentinel@inlooklive.com",
+    toEmail: "admin@inlooklive.com",
     subject: "Sentinel System Health: MX & SPF Records Fully Synchronized",
     preview: "All mail delivery routes for InlookMail.com are operating at 100% SLA uptime. Anti-abuse filters active.",
     bodyHtml: `
@@ -221,7 +221,7 @@ const INITIAL_AUDIT_LOGS: AuditLog[] = [
     id: "log-1",
     event: "Admin Console Unlock",
     details: "Master administrator console unlocked successfully",
-    actor: "admin@inlookmail.com",
+    actor: "admin@inlooklive.com",
     ip: "127.0.0.1",
     timestamp: new Date().toISOString(),
     status: "success",
@@ -229,7 +229,7 @@ const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: "log-2",
     event: "OTP Extraction",
-    details: "Code 849201 auto-extracted for official@inlookmail.com",
+    details: "Code 849201 auto-extracted for official@inlooklive.com",
     actor: "Inlook Sentinel Engine",
     ip: "127.0.0.1",
     timestamp: new Date(Date.now() - 300000).toISOString(),
@@ -238,7 +238,7 @@ const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: "log-3",
     event: "Mailbox Provisioned",
-    details: "New account registered: alex.dev@inlookmail.com",
+    details: "New account registered: alex.dev@inlooklive.com",
     actor: "System Auth Service",
     ip: "127.0.0.1",
     timestamp: new Date(Date.now() - 3600000).toISOString(),
@@ -253,7 +253,7 @@ class MailStore {
   private auditLogs: AuditLog[] = [...INITIAL_AUDIT_LOGS];
   private broadcast: SystemBroadcast = {
     active: true,
-    message: "🚀 Inlook Sentinel Engine v2.0: High-speed MX ingestion and sub-100ms OTP auto-extraction active for @inlookmail.com",
+    message: "🚀 Inlook Sentinel Engine v2.0: High-speed MX ingestion and sub-100ms OTP auto-extraction active for @inlooklive.com",
     type: "info",
     updatedAt: new Date().toISOString(),
   };
@@ -270,7 +270,7 @@ class MailStore {
       type,
       updatedAt: new Date().toISOString(),
     };
-    this.addAuditLog("Broadcast Update", `Banner updated: ${message.slice(0, 50)}...`, "admin@inlookmail.com");
+    this.addAuditLog("Broadcast Update", `Banner updated: ${message.slice(0, 50)}...`, "admin@inlooklive.com");
     return this.broadcast;
   }
 
@@ -310,7 +310,7 @@ class MailStore {
       generated.push({ address, password });
     }
 
-    this.addAuditLog("Bulk Mailbox Generation", `Generated ${safeCount} bulk mailboxes with prefix '${prefix}'`, "admin@inlookmail.com");
+    this.addAuditLog("Bulk Mailbox Generation", `Generated ${safeCount} bulk mailboxes with prefix '${prefix}'`, "admin@inlooklive.com");
     return generated;
   }
 
@@ -330,7 +330,7 @@ class MailStore {
     }
 
     const deletedCount = initialCount - this.emails.length;
-    this.addAuditLog("Storage Purge", `Purged ${deletedCount} emails (Type: ${type})`, "admin@inlookmail.com");
+    this.addAuditLog("Storage Purge", `Purged ${deletedCount} emails (Type: ${type})`, "admin@inlooklive.com");
     return { deletedCount };
   }
 
@@ -391,7 +391,7 @@ class MailStore {
     const user = this.users.find((u) => u.id === userId);
     if (!user) return false;
     user.status = status;
-    this.addAuditLog("User Status Change", `User ${user.email} changed to ${status}`, "admin@inlookmail.com");
+    this.addAuditLog("User Status Change", `User ${user.email} changed to ${status}`, "admin@inlooklive.com");
     return true;
   }
 
@@ -400,7 +400,7 @@ class MailStore {
     if (!user) return false;
     this.users = this.users.filter((u) => u.id !== userId);
     this.mailboxes = this.mailboxes.filter((m) => m.address.toLowerCase() !== user.email.toLowerCase());
-    this.addAuditLog("User Deletion", `User ${user.email} deleted`, "admin@inlookmail.com");
+    this.addAuditLog("User Deletion", `User ${user.email} deleted`, "admin@inlooklive.com");
     return true;
   }
 
@@ -455,7 +455,7 @@ class MailStore {
     this.emails = this.emails.filter(
       (e) => e.mailbox.toLowerCase() !== address.toLowerCase()
     );
-    this.addAuditLog("Mailbox Deleted", `Mailbox ${address} removed with all messages`, "admin@inlookmail.com");
+    this.addAuditLog("Mailbox Deleted", `Mailbox ${address} removed with all messages`, "admin@inlooklive.com");
     return this.mailboxes.length < initialLen;
   }
 
