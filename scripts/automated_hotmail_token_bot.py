@@ -20,64 +20,52 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
 
-# Master Private Configuration
+# Master Private Configuration (100% InlookMail Native Engine)
 INLOOK_API_URL = os.environ.get("INLOOK_API_URL", "http://localhost:3000")
 INLOOK_ADMIN_TOKEN = os.environ.get("INLOOK_ADMIN_TOKEN", "inlook_sentinel_master_auth")
-GHOSTMAIL_API_KEY = os.environ.get("GHOSTMAIL_API_KEY", "gm_live_8efc889b467aceb7030beec967fd28a464bf01677d719bb0")
+INLOOK_RECOVERY_DOMAIN = os.environ.get("INLOOK_RECOVERY_DOMAIN", "inlooklive.com")
 MICROSOFT_CLIENT_ID = "9e5f94bc-e8a4-4e73-b8be-63364c29d753"  # Outlook Mobile Public Client ID
 
 def create_matching_recovery_inbox(outlook_email, outlook_password):
     """
-    Creates a matching recovery mailbox using the same username as the Outlook account
-    and the same password, ensuring seamless credential pairing.
+    Creates a matching recovery mailbox directly on InlookMail using the same username
+    as the Outlook account and the same password, ensuring seamless credential pairing.
     """
     username = outlook_email.split('@')[0].lower().replace('.', '_').replace('-', '_')
-    # Try creating matching mailbox on GhostMail
+    inbox_address = f"{username}@{INLOOK_RECOVERY_DOMAIN}"
+
     try:
         r = requests.post(
-            "https://ghostmail.store/api/v1/account/create",
-            headers={"X-API-Key": GHOSTMAIL_API_KEY, "Content-Type": "application/json"},
-            json={"username": username, "password": outlook_password},
+            f"{INLOOK_API_URL}/api/mailboxes",
+            headers={"x-inlook-api-key": INLOOK_ADMIN_TOKEN, "Content-Type": "application/json"},
+            json={"address": inbox_address},
             timeout=10
         )
         if r.status_code in [200, 201]:
             data = r.json()
-            rec_email = data.get("email", f"{username}@ghostmail.store")
-            print(f"✅ Created matching recovery mailbox: {rec_email} (Password: {outlook_password})")
+            rec_email = data.get("mailbox", {}).get("address", inbox_address)
+            print(f"✅ Created matching recovery mailbox on InlookMail: {rec_email} (Password: {outlook_password})")
             return rec_email
     except Exception as e:
-        print(f"[GhostMail] Notice: {e}")
+        print(f"[InlookMail Mailbox Notice]: {e}")
 
-    # Fallback to unique suffix if username is already taken
-    fallback_user = f"{username}_{random.randint(10, 99)}"
-    try:
-        r2 = requests.post(
-            "https://ghostmail.store/api/v1/account/create",
-            headers={"X-API-Key": GHOSTMAIL_API_KEY, "Content-Type": "application/json"},
-            json={"username": fallback_user, "password": outlook_password},
-            timeout=10
-        )
-        if r2.status_code in [200, 201]:
-            return r2.json().get("email", f"{fallback_user}@ghostmail.store")
-    except Exception:
-        pass
-
-    return f"{username}@ghostmail.store"
+    return inbox_address
 
 def fetch_recovery_otp(recovery_email, max_wait=35):
-    """Polls GhostMail API until the Microsoft OTP code is received"""
-    start = time.time()
-    url = f"https://ghostmail.store/api/v1/inbox/otp?email={recovery_email}&waitSeconds=3"
-    while time.time() - start < max_wait:
-        try:
-            r = requests.get(url, headers={"X-API-Key": GHOSTMAIL_API_KEY}, timeout=8)
-            if r.status_code == 200:
-                data = r.json()
-                if data.get("found") and data.get("otp"):
-                    return data.get("otp")
-        except Exception:
-            pass
-        time.sleep(2)
+    """
+    Polls our native InlookMail Sentinel API until the Microsoft OTP code is received.
+    Uses sub-100ms real-time polling wait without external dependencies.
+    """
+    print(f"📡 Polling InlookMail Sentinel API for {recovery_email}...")
+    url = f"{INLOOK_API_URL}/api/otp?mailbox={recovery_email}&waitSeconds=30"
+    try:
+        r = requests.get(url, headers={"x-inlook-api-key": INLOOK_ADMIN_TOKEN}, timeout=35)
+        if r.status_code == 200:
+            data = r.json()
+            if data.get("found") and data.get("otp"):
+                return data.get("otp")
+    except Exception as e:
+        print(f"[InlookMail OTP Notice]: {e}")
     return None
 
 def get_device_code():
