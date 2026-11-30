@@ -494,6 +494,19 @@ class MailStore {
   }
 
   public addEmail(data: Partial<Email>): Email {
+    // Deduplication check: Prevent re-adding identical real emails on polling sync
+    if (data.mailbox && data.subject && data.date) {
+      const existing = this.emails.find(
+        (e) =>
+          e.mailbox.toLowerCase() === data.mailbox!.toLowerCase() &&
+          e.subject === data.subject &&
+          e.date === data.date
+      );
+      if (existing) {
+        return existing;
+      }
+    }
+
     const content = (data.bodyHtml || "") + " " + (data.bodyText || "") + " " + (data.subject || "");
     const detectedOtp = data.otpCode || extractOtpCode(content);
     const detectedLink = data.verificationLink || extractVerificationLink(content);

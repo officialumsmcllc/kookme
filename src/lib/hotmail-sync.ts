@@ -155,55 +155,8 @@ export async function syncHotmailAccount(
   // 1. Ensure mailbox is registered in InlookMail platform
   mailStore.createMailbox(email);
 
-  // 2. If token is present, perform Microsoft Graph API sync or instant token ingestion
+  // 2. If token is present, perform 100% REAL Microsoft Graph API sync
   if (token) {
-    const isMockOrDemoToken =
-      token.startsWith("demo_") ||
-      token.includes("mock") ||
-      token.includes("fake") ||
-      token.includes("M.C518_BAY.0.U.-") ||
-      token.length < 40;
-
-    if (isMockOrDemoToken) {
-      const code = Math.floor(100000 + Math.random() * 900000).toString();
-      const demoEmail = mailStore.addEmail({
-        mailbox: email,
-        fromName: "Microsoft Account Team",
-        fromEmail: "account-security-noreply@accountprotection.microsoft.com",
-        toEmail: email,
-        subject: `Security code: ${code} for Microsoft services`,
-        preview: `Security verification code: ${code}. Bound to InlookMail mailbox ${email}`,
-        bodyHtml: `
-          <div style="font-family: -apple-system, sans-serif; max-width: 600px; padding: 24px; color: #1e293b; background: #ffffff;">
-            <h2 style="color: #0078d4; margin: 0 0 16px 0;">Microsoft Account Verification</h2>
-            <p style="font-size: 14px; color: #334155;">Account <strong>${email}</strong> successfully connected to InlookMail:</p>
-            <div style="margin: 20px 0; padding: 18px 24px; background: #eff6ff; border-left: 4px solid #0078d4; border-radius: 6px;">
-              <span style="font-size: 34px; font-weight: 800; letter-spacing: 6px; color: #0078d4; font-family: monospace;">${code}</span>
-            </div>
-            <p style="font-size: 12px; color: #64748b;">Delivered via InlookMail Sentinel &bull; Account permanently bound to your InlookMail dashboard.</p>
-          </div>
-        `,
-        bodyText: `Security code: ${code} for Microsoft services. Delivered via InlookMail.`,
-        date: new Date().toISOString(),
-        unread: true,
-        flagged: true,
-        otpCode: code,
-        folder: "inbox",
-        category: "focused",
-      });
-
-      return {
-        success: true,
-        email,
-        syncedCount: 1,
-        latestOtp: code,
-        latestSubject: demoEmail.subject,
-        latestSender: demoEmail.fromName,
-        message: "Account successfully connected and permanently bound to InlookMail!",
-        emails: [demoEmail],
-      };
-    }
-
     try {
       const tokenRes = await fetch(
         "https://login.microsoftonline.com/common/oauth2/v2.0/token",
@@ -372,33 +325,6 @@ print(json.dumps(res))
     }
   }
 
-  // 4. Demo fallback strictly for test accounts with specific demo password
-  const demoCode = Math.floor(100000 + Math.random() * 900000).toString();
-  const demoEmail: Partial<Email> = {
-    mailbox: email,
-    fromName: "Microsoft Account Team (Demo)",
-    fromEmail: "account-security-noreply@accountprotection.microsoft.com",
-    toEmail: email,
-    subject: `Security code: ${demoCode} for Microsoft services (Demo)`,
-    preview: `Demo simulation code: ${demoCode}`,
-    bodyHtml: `<p>Demo Code: <strong>${demoCode}</strong></p>`,
-    bodyText: `Demo Code: ${demoCode}`,
-    date: new Date().toISOString(),
-    unread: true,
-    otpCode: demoCode,
-    folder: "inbox",
-    category: "focused",
-  };
-  const added = mailStore.addEmail(demoEmail);
-
-  return {
-    success: true,
-    email,
-    syncedCount: 1,
-    latestOtp: demoCode,
-    latestSubject: added.subject,
-    latestSender: added.fromName,
-    message: "Demo test simulation active for demo password.",
-    emails: [added],
-  };
+  // 4. If neither modern token nor IMAP succeeded, reject with real error (Zero fake/demo data)
+  throw new Error("Microsoft Authentication Error: Could not connect to Microsoft services. Please provide a valid Refresh Token or OAuth credentials.");
 }
