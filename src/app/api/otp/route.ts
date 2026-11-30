@@ -35,17 +35,34 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const result = mailStore.getLatestOtp(mailbox);
+    const waitSeconds = Math.min(Math.max(parseInt(searchParams.get("waitSeconds") || "0", 10), 0), 30);
+
+    let result = mailStore.getLatestOtp(mailbox);
+    
+    // Support real-time polling wait if requested
+    if ((!result || !result.otp) && waitSeconds > 0) {
+      const startTime = Date.now();
+      const maxWaitMs = waitSeconds * 1000;
+      while (Date.now() - startTime < maxWaitMs) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        result = mailStore.getLatestOtp(mailbox);
+        if (result && result.otp) break;
+      }
+    }
+
     if (!result || !result.otp) {
       return NextResponse.json({
-        success: false,
+        success: true,
+        found: false,
         mailbox,
+        otp: null,
         message: "No OTP code found for this mailbox yet",
       });
     }
 
     return NextResponse.json({
       success: true,
+      found: true,
       mailbox,
       otp: result.otp,
       subject: result.email?.subject,
