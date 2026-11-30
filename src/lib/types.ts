@@ -47,6 +47,8 @@ export interface Mailbox {
   label?: string;
   createdAt: string;
   isCustom?: boolean;
+  isLinked?: boolean;
+  provider?: "microsoft" | "custom";
 }
 
 export interface User {

@@ -553,6 +553,12 @@ export default function InlookWebmailApp() {
             unreadCount={unreadCount}
             onCompose={() => setIsComposeOpen(true)}
             currentMailbox={currentMailbox}
+            mailboxes={mailboxes}
+            onSelectMailbox={(box) => {
+              setCurrentMailbox(box);
+              setMobileTab("list");
+              triggerToast(`Switched to: ${box}`);
+            }}
           />
         </div>
 

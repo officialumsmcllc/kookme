@@ -20,7 +20,7 @@ import {
   Plus,
   FolderOpen,
 } from "lucide-react";
-import { EmailFolder } from "@/lib/types";
+import { EmailFolder, Mailbox } from "@/lib/types";
 
 interface AppSidebarProps {
   currentFolder: EmailFolder;
@@ -28,6 +28,8 @@ interface AppSidebarProps {
   unreadCount: number;
   onCompose: () => void;
   currentMailbox: string;
+  mailboxes?: Mailbox[];
+  onSelectMailbox?: (address: string) => void;
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
@@ -36,9 +38,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   unreadCount,
   onCompose,
   currentMailbox,
+  mailboxes = [],
+  onSelectMailbox,
 }) => {
   const [foldersOpen, setFoldersOpen] = React.useState(true);
   const [favoritesOpen, setFavoritesOpen] = React.useState(true);
+
+  const linkedAccounts = mailboxes.filter(
+    (b) =>
+      b.isLinked ||
+      b.address.toLowerCase().includes("@outlook.") ||
+      b.address.toLowerCase().includes("@hotmail.")
+  );
 
   return (
     <div className="w-[220px] flex flex-col justify-between py-3 px-3 bg-white text-xs select-none border-r border-[#edebe9] shrink-0">
@@ -51,6 +62,45 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>New mail</span>
         </button>
+
+        {/* Section: Connected Outlook Accounts */}
+        {linkedAccounts.length > 0 && (
+          <div className="mb-3.5 p-2 bg-[#f0f9ff] border border-[#bae6fd] rounded-lg">
+            <div className="flex items-center justify-between text-[10px] font-bold text-[#0369a1] mb-1.5 uppercase tracking-wider">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Connected Outlook
+              </span>
+              <span className="text-[9px] bg-sky-200/70 text-sky-900 px-1.5 py-0.2 rounded-full font-mono">
+                {linkedAccounts.length}
+              </span>
+            </div>
+            <div className="space-y-1">
+              {linkedAccounts.map((box) => {
+                const isCurrent = box.address.toLowerCase() === currentMailbox.toLowerCase();
+                return (
+                  <button
+                    key={box.address}
+                    onClick={() => onSelectMailbox?.(box.address)}
+                    className={`w-full text-left px-2 py-1.5 rounded text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                      isCurrent
+                        ? "bg-[#0284c7] text-white font-semibold shadow-xs"
+                        : "text-[#0f172a] hover:bg-sky-100/70"
+                    }`}
+                    title={`Connected Outlook: ${box.address}`}
+                  >
+                    <span className="truncate font-mono text-[11px]">{box.address}</span>
+                    {isCurrent && (
+                      <span className="text-[9px] uppercase font-bold bg-white/20 px-1 rounded ml-1 shrink-0">
+                        Live
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
           {/* Section: Favorites */}
           <div className="mb-2">

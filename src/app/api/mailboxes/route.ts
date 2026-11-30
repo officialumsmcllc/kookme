@@ -19,11 +19,27 @@ export async function GET(request: NextRequest) {
 
   // Ensure all linked accounts are registered in mailStore
   const linked = getLinkedAccounts();
+  const linkedEmails = new Set(linked.map((l) => l.email.toLowerCase()));
+
   for (const acc of linked) {
     mailStore.createMailbox(acc.email);
   }
 
-  const mailboxes = mailStore.getMailboxes();
+  const rawMailboxes = mailStore.getMailboxes();
+  const mailboxes = rawMailboxes.map((m) => {
+    const isLinked =
+      linkedEmails.has(m.address.toLowerCase()) ||
+      m.address.toLowerCase().includes("@outlook.") ||
+      m.address.toLowerCase().includes("@hotmail.");
+
+    return {
+      ...m,
+      isLinked,
+      provider: isLinked ? ("microsoft" as const) : ("custom" as const),
+      label: isLinked ? "Microsoft Outlook (Connected)" : m.label,
+    };
+  });
+
   return NextResponse.json({
     success: true,
     mailboxes,

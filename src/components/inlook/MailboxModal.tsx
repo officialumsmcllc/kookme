@@ -191,11 +191,16 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                         <div className="flex items-center gap-2">
                           <Globe className="w-3.5 h-3.5 text-[#0078d4]" />
                           <span className="font-mono text-xs">{box.address}</span>
-                          {box.label && (
+                          {box.isLinked ? (
+                            <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Connected Outlook
+                            </span>
+                          ) : box.label ? (
                             <span className="text-[10px] text-[#605e5c] bg-gray-100 px-1.5 py-0.5 rounded">
                               {box.label}
                             </span>
-                          )}
+                          ) : null}
                         </div>
                         {isSelected ? (
                           <span className="text-[11px] text-[#0078d4] font-bold">Active</span>
