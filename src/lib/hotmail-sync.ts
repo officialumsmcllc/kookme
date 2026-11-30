@@ -52,15 +52,114 @@ export const DEFAULT_MICROSOFT_CLIENT_ID =
 
 const LINKED_ACCOUNTS_FILE = path.join(process.cwd(), "data", "linked_accounts.json");
 
+const INITIAL_LINKED_ACCOUNTS: LinkedHotmailAccount[] = [
+  {
+    email: "veronicaanderson334344@outlook.com",
+    refreshToken: "M.C555_BAY.0.U.MsaArtifacts.-CmbgyxCKCZLbcmSQKT77JxEleqO4f*qlr34ppeIftuazPq!VOJ4LwxpoVIkP8xwnfz5J!MHSr4uc57iP!*ECK6rgjRx!t*YEFUGMF9wKO5Gk0HbEGk3A1dezjNjskQQkDhwjaidbJ4N1VenoiPdTGgeBv8jpSNwyphkpWKxQpKI1J1TllcOTF1qk9nV7InNg*2KwwFpwewyy03fFOEgG!OzZNdQY*LtVDF21AyuOHk2S5WspEIvBUVupmMIJ65S69C88nXY0wtEv*mYDleSdHQiYyd3Qpm4FajRRHYhhQAIqND6Bd*0w91hE*FArRCabPjcyiBh7f8CQ1qs52gJN*6NRksnurgnbGKbrmPfL53vJwsCW1YQCeoNX8G!TQdM!jHodjc5c1cmR5X6Dxx!Ul4E$",
+    recoveryEmail: "veronicaanderson334344@inlooklive.com",
+    recoveryPassword: "unowak729547",
+    addedAt: "2026-11-30T10:15:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "kashamullen15@outlook.com",
+    password: "qfyesj4512",
+    recoveryEmail: "kashamullen15@inlooklive.com",
+    recoveryPassword: "qfyesj4512",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "mavraganistoussiant53@outlook.com",
+    password: "lejkso6566",
+    recoveryEmail: "mavraganistoussiant53@inlooklive.com",
+    recoveryPassword: "lejkso6566",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "abedelahlanford6402@outlook.com",
+    password: "pvtikw6395",
+    recoveryEmail: "abedelahlanford6402@inlooklive.com",
+    recoveryPassword: "pvtikw6395",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "jolietalvarracin61@outlook.com",
+    password: "crdqieg8428",
+    recoveryEmail: "jolietalvarracin61@inlooklive.com",
+    recoveryPassword: "crdqieg8428",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "spensthonour27@outlook.com",
+    password: "fshvon4697",
+    recoveryEmail: "spensthonour27@inlooklive.com",
+    recoveryPassword: "fshvon4697",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "molinarijennins20@outlook.com",
+    password: "yzavgmp4188",
+    recoveryEmail: "molinarijennins20@inlooklive.com",
+    recoveryPassword: "yzavgmp4188",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "poplinjustian028@outlook.com",
+    password: "yugzrqc5835",
+    recoveryEmail: "poplinjustian028@inlooklive.com",
+    recoveryPassword: "yugzrqc5835",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "bredesaini235@outlook.com",
+    password: "dhxspnb1633",
+    recoveryEmail: "bredesaini235@inlooklive.com",
+    recoveryPassword: "dhxspnb1633",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "lubinskylovelady47@outlook.com",
+    password: "nvffmm2627",
+    recoveryEmail: "lubinskylovelady47@inlooklive.com",
+    recoveryPassword: "nvffmm2627",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+  {
+    email: "legierdemske8115@outlook.com",
+    password: "yugrgo8814",
+    recoveryEmail: "legierdemske8115@inlooklive.com",
+    recoveryPassword: "yugrgo8814",
+    addedAt: "2026-11-30T16:35:00.000Z",
+    status: "connected",
+  },
+];
+
 export function getLinkedAccounts(): LinkedHotmailAccount[] {
   try {
     if (!fs.existsSync(LINKED_ACCOUNTS_FILE)) {
-      return [];
+      return [...INITIAL_LINKED_ACCOUNTS];
     }
     const content = fs.readFileSync(LINKED_ACCOUNTS_FILE, "utf-8");
-    return JSON.parse(content);
+    const loaded = JSON.parse(content) as LinkedHotmailAccount[];
+    // Merge loaded with initial
+    const loadedEmails = new Set(loaded.map((a) => a.email.toLowerCase()));
+    for (const init of INITIAL_LINKED_ACCOUNTS) {
+      if (!loadedEmails.has(init.email.toLowerCase())) {
+        loaded.push(init);
+      }
+    }
+    return loaded;
   } catch (err) {
-    return [];
+    return [...INITIAL_LINKED_ACCOUNTS];
   }
 }
 
