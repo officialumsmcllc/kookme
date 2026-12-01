@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Email Content Sanitization & Anti-XSS Engine)
+ * Project: InlookLive.com (Email Content Sanitization & Anti-XSS Engine)
  * ============================================================== */
 
 import DOMPurify from "dompurify";

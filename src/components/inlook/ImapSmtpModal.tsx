@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (IMAP & SMTP Server Configuration Modal)
+ * Project: InlookLive.com (IMAP & SMTP Server Configuration Modal)
  * ============================================================== */
 
 "use client";
@@ -30,7 +30,7 @@ interface ImapSmtpModalProps {
 export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
   isOpen,
   onClose,
-  userEmail = "you@inlookmail.com",
+  userEmail = "you@inlooklive.com",
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -54,7 +54,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
             <div>
               <h2 className="text-base font-bold text-white">IMAP &amp; SMTP Server Settings</h2>
               <p className="text-[11px] text-blue-100">
-                Connect your InlookMail account to iPhone, Android, or Outlook Desktop
+                Connect your InlookLive account to iPhone, Android, or Outlook Desktop
               </p>
             </div>
           </div>
@@ -96,9 +96,9 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
               <div>
                 <label className="text-[10px] font-bold text-slate-500 uppercase">Server Hostname</label>
                 <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-200 mt-1 font-mono text-[11px]">
-                  <span>imap.inlookmail.com</span>
+                  <span>imap.inlooklive.com</span>
                   <button
-                    onClick={() => handleCopy("imap.inlookmail.com", "imap_host")}
+                    onClick={() => handleCopy("imap.inlooklive.com", "imap_host")}
                     className="text-slate-400 hover:text-blue-600 cursor-pointer"
                   >
                     {copiedKey === "imap_host" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -137,9 +137,9 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
               <div>
                 <label className="text-[10px] font-bold text-slate-500 uppercase">Server Hostname</label>
                 <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border border-slate-200 mt-1 font-mono text-[11px]">
-                  <span>smtp.inlookmail.com</span>
+                  <span>smtp.inlooklive.com</span>
                   <button
-                    onClick={() => handleCopy("smtp.inlookmail.com", "smtp_host")}
+                    onClick={() => handleCopy("smtp.inlooklive.com", "smtp_host")}
                     className="text-slate-400 hover:text-blue-600 cursor-pointer"
                   >
                     {copiedKey === "smtp_host" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -170,8 +170,8 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
             </h4>
             <ol className="list-decimal pl-4 space-y-1 text-[11px] text-blue-900/80">
               <li>Open your phone&apos;s Settings &gt; Mail &gt; Accounts &gt; Add Account &gt; <strong>Other</strong>.</li>
-              <li>Select <strong>Add Mail Account</strong> and enter your `@inlookmail.com` email and password.</li>
-              <li>Enter Hostname: <code className="bg-white/80 px-1 rounded font-bold">imap.inlookmail.com</code> and SMTP: <code className="bg-white/80 px-1 rounded font-bold">smtp.inlookmail.com</code>.</li>
+              <li>Select <strong>Add Mail Account</strong> and enter your `@inlooklive.com` email and password.</li>
+              <li>Enter Hostname: <code className="bg-white/80 px-1 rounded font-bold">imap.inlooklive.com</code> and SMTP: <code className="bg-white/80 px-1 rounded font-bold">smtp.inlooklive.com</code>.</li>
               <li>Save and enable Mail synchronization.</li>
             </ol>
           </div>
@@ -180,7 +180,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
         {/* Modal Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
           <div>
-            Powered by <strong>InlookMail Engine</strong>
+            Powered by <strong>InlookLive Engine</strong>
           </div>
           <button
             onClick={onClose}

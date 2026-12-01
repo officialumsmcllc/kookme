@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (System Status & Uptime)
+ * Project: InlookLive.com (System Status & Uptime)
  * ============================================================== */
 
 import React from "react";
@@ -20,15 +20,15 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Live System Status - InlookMail.com",
-  description: "Real-time telemetry, MX ingestion latency, Sentinel OTP engine status, and 90-day historical uptime for InlookMail.com.",
+  title: "Live System Status - InlookLive.com",
+  description: "Real-time telemetry, MX ingestion latency, Sentinel OTP engine status, and 90-day historical uptime for InlookLive.com.",
 };
 
 export default function StatusPage() {
   const nodes = [
     {
       name: "Primary MX Ingestion Cluster",
-      host: "mail1.inlookmail.com",
+      host: "mail1.inlooklive.com",
       status: "Operational",
       latency: "16ms",
       uptime: "99.99%",
@@ -42,14 +42,14 @@ export default function StatusPage() {
     },
     {
       name: "Webmail Client & WebSocket Gateway",
-      host: "inlookmail.com (Edge CDN)",
+      host: "inlooklive.com (Edge CDN)",
       status: "Operational",
       latency: "12ms",
       uptime: "99.98%",
     },
     {
       name: "Developer REST API & Webhooks",
-      host: "inlookmail.com/api",
+      host: "inlooklive.com/api",
       status: "Operational",
       latency: "28ms",
       uptime: "99.99%",
@@ -73,7 +73,7 @@ export default function StatusPage() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-base tracking-tight text-slate-900">InlookMail</span>
+              <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">System Status</span>
@@ -180,7 +180,7 @@ export default function StatusPage() {
           <Link href="/status" className="text-blue-600 font-semibold">System Status</Link>
         </div>
         <div>
-          &copy; 2026 InlookMail.com &bull; Real-Time Infrastructure
+          &copy; 2026 InlookLive.com &bull; Real-Time Infrastructure
         </div>
       </footer>
     </div>

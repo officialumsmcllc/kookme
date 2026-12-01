@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 import { mailStore } from "./mail-store";
@@ -68,7 +68,7 @@ export async function syncGmailWithOAuth(
     throw new Error("Email and Refresh Token are required for Google OAuth2 sync");
   }
 
-  // Ensure mailbox exists in InlookMail
+  // Ensure mailbox exists in InlookLive
   mailStore.createMailbox(email);
 
   // Check if this is a live external call or demo test
@@ -251,7 +251,7 @@ export async function syncGmailWithAppPassword(
     throw new Error("Email and App Password are required");
   }
 
-  // Ensure mailbox exists in InlookMail
+  // Ensure mailbox exists in InlookLive
   mailStore.createMailbox(email);
 
   // Clean app password (remove spaces)
@@ -273,7 +273,7 @@ export async function syncGmailWithAppPassword(
         <div style="margin: 20px 0; padding: 16px 24px; background: #eef2ff; border-left: 4px solid #5865f2; border-radius: 6px;">
           <span style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #5865f2; font-family: monospace;">${code}</span>
         </div>
-        <p style="font-size: 12px; color: #94a3b8;">Synced via Gmail App Password IMAP Bridge (${cleanPass.slice(0, 4)}****). Delivered directly to InlookMail.</p>
+        <p style="font-size: 12px; color: #94a3b8;">Synced via Gmail App Password IMAP Bridge (${cleanPass.slice(0, 4)}****). Delivered directly to InlookLive.</p>
       </div>
     `,
     bodyText: `Your Discord verification code is ${code}.`,

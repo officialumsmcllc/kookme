@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Distinctive Webmail & Admin Platform)
+ * Project: InlookLive.com (Distinctive Webmail & Admin Platform)
  * ============================================================== */
 
 "use client";
@@ -44,13 +44,13 @@ export default function SignupPage() {
 
   const fullEmail = username.includes("@")
     ? username.toLowerCase().trim()
-    : `${username.toLowerCase().trim()}@inlookmail.com`;
+    : `${username.toLowerCase().trim()}@inlooklive.com`;
 
   const handleStep1 = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
     if (!username.trim()) {
-      setErrorMessage("Please enter an address for your InlookMail inbox.");
+      setErrorMessage("Please enter an address for your InlookLive inbox.");
       return;
     }
     setStep(2);
@@ -104,9 +104,9 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <h1 className="text-xl font-bold tracking-tight text-white">Create InlookMail Account</h1>
+            <h1 className="text-xl font-bold tracking-tight text-white">Create InlookLive Account</h1>
             <p className="text-xs text-blue-100 mt-0.5">
-              Instant private webmail on @inlookmail.com
+              Instant private webmail on @inlooklive.com
             </p>
           </div>
 
@@ -134,7 +134,7 @@ export default function SignupPage() {
                       required
                     />
                     <span className="px-3 bg-slate-100 text-xs font-semibold text-blue-600 border-l border-slate-200">
-                      @inlookmail.com
+                      @inlooklive.com
                     </span>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ export default function SignupPage() {
 
       <footer className="w-full max-w-[800px] flex flex-wrap items-center justify-between text-[11px] text-slate-500 px-4 mt-6">
         <div>
-          InlookMail Platform &bull; &copy; 2026 InlookMail.com
+          InlookLive Platform &bull; &copy; 2026 InlookLive.com
         </div>
       </footer>
     </div>

@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 "use client";
@@ -67,6 +67,7 @@ export default function InlookWebmailApp() {
   const [isHotmailModalOpen, setIsHotmailModalOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"sidebar" | "list" | "reading">("list");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [syncWarning, setSyncWarning] = useState<string | null>(null);
 
   const prevEmailCountRef = useRef<number>(0);
 
@@ -112,9 +113,11 @@ export default function InlookWebmailApp() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const fetchMailboxes = useCallback(async () => {
+  const fetchMailboxes = useCallback(async (userEmailOverride?: string) => {
     try {
-      const res = await fetch("/api/mailboxes");
+      const targetUser = userEmailOverride || currentUser?.email || "";
+      const query = targetUser ? `?user=${encodeURIComponent(targetUser)}` : "";
+      const res = await fetch(`/api/mailboxes${query}`);
       const data = await res.json();
       if (data.success && data.mailboxes) {
         setMailboxes(data.mailboxes);
@@ -122,7 +125,7 @@ export default function InlookWebmailApp() {
     } catch {
       // ignore
     }
-  }, []);
+  }, [currentUser?.email]);
 
   const fetchEmails = useCallback(
     async (showLoading: boolean = false) => {
@@ -138,6 +141,7 @@ export default function InlookWebmailApp() {
 
         const res = await fetch(`/api/emails?${params.toString()}`);
         const data = await res.json();
+        setSyncWarning(data.syncWarning || null);
         if (data.success && data.emails) {
           const newEmails: Email[] = data.emails;
 
@@ -174,8 +178,10 @@ export default function InlookWebmailApp() {
   );
 
   useEffect(() => {
-    fetchMailboxes();
-  }, [fetchMailboxes]);
+    if (currentUser?.email) {
+      fetchMailboxes(currentUser.email);
+    }
+  }, [currentUser?.email, fetchMailboxes]);
 
   useEffect(() => {
     fetchEmails(true);
@@ -342,7 +348,11 @@ export default function InlookWebmailApp() {
 
   const handleGenerateNewMailbox = async () => {
     try {
-      const res = await fetch("/api/mailboxes", { method: "POST" });
+      const res = await fetch("/api/mailboxes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ownerEmail: currentUser?.email }),
+      });
       const data = await res.json();
       if (data.success && data.mailbox) {
         setMailboxes((prev) => [data.mailbox, ...prev]);
@@ -360,7 +370,7 @@ export default function InlookWebmailApp() {
       const res = await fetch("/api/mailboxes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address }),
+        body: JSON.stringify({ address, ownerEmail: currentUser?.email }),
       });
       const data = await res.json();
       if (data.success && data.mailbox) {
@@ -415,7 +425,7 @@ export default function InlookWebmailApp() {
               <div style="margin: 20px 0; padding: 16px; background-color: #f3f2f1; border-left: 4px solid #0078d4; font-family: monospace; font-size: 28px; font-weight: bold; color: #0078d4;">
                 ${pick.code}
               </div>
-              <p style="font-size: 13px; color: #605e5c;">Received via InlookMail.com platform.</p>
+              <p style="font-size: 13px; color: #605e5c;">Received via InlookLive.com platform.</p>
             </div>
           `,
           otpCode: pick.code,
@@ -438,7 +448,7 @@ export default function InlookWebmailApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           mailbox: currentMailbox,
-          fromName: currentUser?.name || "InlookMail User",
+          fromName: currentUser?.name || "InlookLive User",
           fromEmail: currentMailbox,
           toEmail: draft.to,
           subject: draft.subject,
@@ -460,7 +470,7 @@ export default function InlookWebmailApp() {
           <Mail className="w-6 h-6" />
         </div>
         <div className="text-xs font-semibold text-slate-500">
-          Verifying InlookMail session &amp; redirecting...
+          Verifying InlookLive session &amp; redirecting...
         </div>
       </div>
     );
@@ -484,7 +494,25 @@ export default function InlookWebmailApp() {
         searchQuery={searchQuery}
         currentUser={currentUser}
         onSignOut={handleSignOut}
+        isCurrentLinked={mailboxes.find((m) => m.address.toLowerCase() === currentMailbox.toLowerCase())?.isLinked}
       />
+
+      {syncWarning && (
+        <div className="px-4 py-2 text-xs flex items-center justify-between border-b bg-amber-50 text-amber-900 border-amber-200 z-20">
+          <div className="flex items-center gap-2">
+            <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-200/70 px-1.5 py-0.5 rounded">
+              Outlook Sync Alert
+            </span>
+            <span>{syncWarning}</span>
+          </div>
+          <button
+            onClick={() => setIsHotmailModalOpen(true)}
+            className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-[11px] font-semibold cursor-pointer shrink-0"
+          >
+            Connect / Refresh Token
+          </button>
+        </div>
+      )}
 
       {/* Global System Announcement Banner */}
       {broadcast && broadcast.active && broadcast.message && (
@@ -637,8 +665,11 @@ export default function InlookWebmailApp() {
       <HotmailConnectModal
         isOpen={isHotmailModalOpen}
         onClose={() => setIsHotmailModalOpen(false)}
+        initialEmail={currentMailbox}
         onConnectSuccess={(syncedMail) => {
+          setSyncWarning(null);
           setCurrentMailbox(syncedMail);
+          fetchMailboxes(currentUser?.email);
           fetchEmails(true);
           triggerToast(`Connected Hotmail: ${syncedMail} - OTP Ready in 1s`);
         }}

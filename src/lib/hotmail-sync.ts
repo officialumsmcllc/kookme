@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 import { mailStore } from "./mail-store";
@@ -31,7 +31,7 @@ export interface LinkedHotmailAccount {
   recoveryPassword?: string;
   addedAt?: string;
   lastSyncTime?: number;
-  status?: "connected" | "error";
+  status?: "connected" | "needs_token" | "error";
   lastError?: string;
 }
 
@@ -52,140 +52,160 @@ export const DEFAULT_MICROSOFT_CLIENT_ID =
 
 const LINKED_ACCOUNTS_FILE = path.join(process.cwd(), "data", "linked_accounts.json");
 
+// Secrets & tokens are NEVER hardcoded in source code; supply via data/linked_accounts.json or INLOOK_LINKED_ACCOUNTS_JSON env var.
 const INITIAL_LINKED_ACCOUNTS: LinkedHotmailAccount[] = [
   {
     email: "veronicaanderson334344@outlook.com",
-    refreshToken: "M.C555_BAY.0.U.MsaArtifacts.-CmbgyxCKCZLbcmSQKT77JxEleqO4f*qlr34ppeIftuazPq!VOJ4LwxpoVIkP8xwnfz5J!MHSr4uc57iP!*ECK6rgjRx!t*YEFUGMF9wKO5Gk0HbEGk3A1dezjNjskQQkDhwjaidbJ4N1VenoiPdTGgeBv8jpSNwyphkpWKxQpKI1J1TllcOTF1qk9nV7InNg*2KwwFpwewyy03fFOEgG!OzZNdQY*LtVDF21AyuOHk2S5WspEIvBUVupmMIJ65S69C88nXY0wtEv*mYDleSdHQiYyd3Qpm4FajRRHYhhQAIqND6Bd*0w91hE*FArRCabPjcyiBh7f8CQ1qs52gJN*6NRksnurgnbGKbrmPfL53vJwsCW1YQCeoNX8G!TQdM!jHodjc5c1cmR5X6Dxx!Ul4E$",
     recoveryEmail: "veronicaanderson334344@inlooklive.com",
-    recoveryPassword: "unowak729547",
     addedAt: "2026-11-30T10:15:00.000Z",
-    status: "connected",
+    status: "needs_token",
+    lastError: "Previous OAuth token expired/revoked. Reconnect with a fresh Refresh Token.",
   },
   {
     email: "kashamullen15@outlook.com",
-    password: "qfyesj4512",
     recoveryEmail: "kashamullen15@inlooklive.com",
-    recoveryPassword: "qfyesj4512",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "mavraganistoussiant53@outlook.com",
-    password: "lejkso6566",
     recoveryEmail: "mavraganistoussiant53@inlooklive.com",
-    recoveryPassword: "lejkso6566",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "abedelahlanford6402@outlook.com",
-    password: "pvtikw6395",
     recoveryEmail: "abedelahlanford6402@inlooklive.com",
-    recoveryPassword: "pvtikw6395",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "jolietalvarracin61@outlook.com",
-    password: "crdqieg8428",
     recoveryEmail: "jolietalvarracin61@inlooklive.com",
-    recoveryPassword: "crdqieg8428",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "spensthonour27@outlook.com",
-    password: "fshvon4697",
     recoveryEmail: "spensthonour27@inlooklive.com",
-    recoveryPassword: "fshvon4697",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "molinarijennins20@outlook.com",
-    password: "yzavgmp4188",
     recoveryEmail: "molinarijennins20@inlooklive.com",
-    recoveryPassword: "yzavgmp4188",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "poplinjustian028@outlook.com",
-    password: "yugzrqc5835",
     recoveryEmail: "poplinjustian028@inlooklive.com",
-    recoveryPassword: "yugzrqc5835",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "bredesaini235@outlook.com",
-    password: "dhxspnb1633",
     recoveryEmail: "bredesaini235@inlooklive.com",
-    recoveryPassword: "dhxspnb1633",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "lubinskylovelady47@outlook.com",
-    password: "nvffmm2627",
     recoveryEmail: "lubinskylovelady47@inlooklive.com",
-    recoveryPassword: "nvffmm2627",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
   {
     email: "legierdemske8115@outlook.com",
-    password: "yugrgo8814",
     recoveryEmail: "legierdemske8115@inlooklive.com",
-    recoveryPassword: "yugrgo8814",
     addedAt: "2026-11-30T16:35:00.000Z",
-    status: "connected",
+    status: "needs_token",
   },
 ];
 
+declare global {
+  var __inlook_linked_accounts__: LinkedHotmailAccount[] | undefined;
+}
+
+function loadEnvLinkedAccounts(): LinkedHotmailAccount[] {
+  const raw = process.env.INLOOK_LINKED_ACCOUNTS_JSON;
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function mergeAccountLists(base: LinkedHotmailAccount[], incoming: LinkedHotmailAccount[]): LinkedHotmailAccount[] {
+  const map = new Map<string, LinkedHotmailAccount>();
+  for (const item of base) {
+    if (item?.email) {
+      map.set(item.email.toLowerCase(), { ...item });
+    }
+  }
+  for (const item of incoming) {
+    if (item?.email) {
+      const key = item.email.toLowerCase();
+      const prev = map.get(key);
+      map.set(key, prev ? { ...prev, ...item } : { ...item });
+    }
+  }
+  return Array.from(map.values());
+}
+
 export function getLinkedAccounts(): LinkedHotmailAccount[] {
   try {
-    if (!fs.existsSync(LINKED_ACCOUNTS_FILE)) {
-      return [...INITIAL_LINKED_ACCOUNTS];
-    }
-    const content = fs.readFileSync(LINKED_ACCOUNTS_FILE, "utf-8");
-    const loaded = JSON.parse(content) as LinkedHotmailAccount[];
-    // Merge loaded with initial
-    const loadedEmails = new Set(loaded.map((a) => a.email.toLowerCase()));
-    for (const init of INITIAL_LINKED_ACCOUNTS) {
-      if (!loadedEmails.has(init.email.toLowerCase())) {
-        loaded.push(init);
+    let merged = mergeAccountLists(INITIAL_LINKED_ACCOUNTS, loadEnvLinkedAccounts());
+
+    if (fs.existsSync(LINKED_ACCOUNTS_FILE)) {
+      const content = fs.readFileSync(LINKED_ACCOUNTS_FILE, "utf-8");
+      const loaded = JSON.parse(content) as LinkedHotmailAccount[];
+      if (Array.isArray(loaded)) {
+        merged = mergeAccountLists(merged, loaded);
       }
     }
-    return loaded;
-  } catch (err) {
+
+    if (globalThis.__inlook_linked_accounts__) {
+      merged = mergeAccountLists(merged, globalThis.__inlook_linked_accounts__);
+    }
+
+    // Ensure accurate status when no refreshToken is stored
+    return merged.map((acc) => ({
+      ...acc,
+      status: acc.status === "error" ? "error" : acc.refreshToken ? "connected" : "needs_token",
+    }));
+  } catch {
     return [...INITIAL_LINKED_ACCOUNTS];
   }
 }
 
 export function saveLinkedAccount(account: LinkedHotmailAccount) {
   try {
-    const dir = path.dirname(LINKED_ACCOUNTS_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
     const accounts = getLinkedAccounts();
     const existingIndex = accounts.findIndex(
       (a) => a.email.toLowerCase() === account.email.toLowerCase()
     );
+    const updatedRecord: LinkedHotmailAccount = {
+      ...(existingIndex >= 0 ? accounts[existingIndex] : {}),
+      ...account,
+      addedAt: account.addedAt || (existingIndex >= 0 ? accounts[existingIndex].addedAt : undefined) || new Date().toISOString(),
+      lastSyncTime: account.lastSyncTime ?? (existingIndex >= 0 ? accounts[existingIndex].lastSyncTime : undefined) ?? Date.now(),
+      status: account.status || (account.refreshToken ? "connected" : "needs_token"),
+    };
+
     if (existingIndex >= 0) {
-      accounts[existingIndex] = {
-        ...accounts[existingIndex],
-        ...account,
-        lastSyncTime: account.lastSyncTime || accounts[existingIndex].lastSyncTime || Date.now(),
-      };
+      accounts[existingIndex] = updatedRecord;
     } else {
-      accounts.push({
-        ...account,
-        addedAt: account.addedAt || new Date().toISOString(),
-        lastSyncTime: account.lastSyncTime || Date.now(),
-        status: "connected",
-      });
+      accounts.push(updatedRecord);
+    }
+
+    globalThis.__inlook_linked_accounts__ = accounts;
+
+    const dir = path.dirname(LINKED_ACCOUNTS_FILE);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
     }
     fs.writeFileSync(LINKED_ACCOUNTS_FILE, JSON.stringify(accounts, null, 2), "utf-8");
   } catch (err) {
@@ -198,15 +218,29 @@ export function findLinkedAccount(email: string): LinkedHotmailAccount | undefin
   return accounts.find((a) => a.email.toLowerCase() === email.toLowerCase().trim());
 }
 
-export async function autoSyncLinkedAccountIfNeeded(email: string): Promise<boolean> {
+export async function autoSyncLinkedAccountIfNeeded(
+  email: string
+): Promise<{ synced: boolean; warning?: string }> {
   const linked = findLinkedAccount(email);
-  if (!linked || !linked.refreshToken) {
-    return false;
+  if (!linked) {
+    return { synced: false };
+  }
+  if (!linked.refreshToken) {
+    return {
+      synced: false,
+      warning: linked.lastError || "Microsoft OAuth Refresh Token missing. Click 'Connect Hotmail / Outlook' to link this inbox.",
+    };
+  }
+  if (linked.status === "error") {
+    return {
+      synced: false,
+      warning: linked.lastError || "Microsoft token expired or requires verification. Please reconnect this account.",
+    };
   }
   const now = Date.now();
   // Throttle auto-sync to once every 8 seconds
   if (linked.lastSyncTime && now - linked.lastSyncTime < 8000) {
-    return false;
+    return { synced: false };
   }
 
   try {
@@ -218,10 +252,10 @@ export async function autoSyncLinkedAccountIfNeeded(email: string): Promise<bool
       recoveryEmail: linked.recoveryEmail,
       recoveryPassword: linked.recoveryPassword,
     });
-    return true;
+    return { synced: true };
   } catch (err: any) {
     console.error(`Auto-sync failed for ${linked.email}:`, err.message);
-    return false;
+    return { synced: false, warning: err.message };
   }
 }
 
@@ -251,7 +285,7 @@ export async function syncHotmailAccount(
     throw new Error("Either Password or Refresh Token is required to connect Hotmail");
   }
 
-  // 1. Ensure mailbox is registered in InlookMail platform
+  // 1. Ensure mailbox is registered in InlookLive platform
   mailStore.createMailbox(email);
 
   // 2. If token is present, perform 100% REAL Microsoft Graph API sync
@@ -274,15 +308,26 @@ export async function syncHotmailAccount(
       const tokenData = await tokenRes.json();
       if (!tokenRes.ok || !tokenData.access_token) {
         const errMsg = tokenData.error_description || tokenData.error || "";
-        if (errMsg.includes("AADSTS70000") || tokenData.error === "invalid_grant") {
-          throw new Error(
-            "Microsoft OAuth Error: Invalid or expired Refresh Token. If you bought wholesale accounts (email|pass|token), ensure the full token is provided."
-          );
-        }
-        throw new Error(errMsg || "Microsoft OAuth exchange failed");
+        const friendlyErr =
+          errMsg.includes("AADSTS70000") || tokenData.error === "invalid_grant"
+            ? "Microsoft OAuth Error: Invalid, expired, or security-flagged Refresh Token. Reconnect with a fresh token."
+            : errMsg || "Microsoft OAuth exchange failed";
+        saveLinkedAccount({
+          email,
+          password,
+          refreshToken: token,
+          clientId,
+          recoveryEmail: creds.recoveryEmail,
+          recoveryPassword: creds.recoveryPassword,
+          lastSyncTime: Date.now(),
+          status: "error",
+          lastError: friendlyErr,
+        });
+        throw new Error(friendlyErr);
       }
 
       const accessToken = tokenData.access_token;
+      const rotatedRefreshToken = tokenData.refresh_token || token;
 
       // Query Microsoft Graph messages
       const msgRes = await fetch(
@@ -330,16 +375,17 @@ export async function syncHotmailAccount(
         fetchedEmails.push(added);
       }
 
-      // Permanently save and link this account so user never has to reconnect manually
+      // Permanently save and link this account (including rotated refresh token) so user never has to reconnect manually
       saveLinkedAccount({
         email,
         password,
-        refreshToken: token,
+        refreshToken: rotatedRefreshToken,
         clientId,
         recoveryEmail: creds.recoveryEmail,
         recoveryPassword: creds.recoveryPassword,
         lastSyncTime: Date.now(),
         status: "connected",
+        lastError: undefined,
       });
 
       return {
@@ -369,16 +415,19 @@ export async function syncHotmailAccount(
       if (!parsed.success) {
         // If Microsoft rejects basic auth password, fallback to Modern OAuth token generation
         if (parsed.error && (parsed.error.includes("Basic authentication is disabled") || parsed.error.includes("AUTHENTICATIONFAILED"))) {
-          const genScript = path.join(process.cwd(), "scripts", "hotmail_bulk_token_generator.py");
-          const { stdout: genOut } = await execFileAsync("python", ["-c", `
-from scripts.hotmail_bulk_token_generator import generate_refresh_token_for_account
-import json
-res = generate_refresh_token_for_account('${email}', '${password}')
-print(json.dumps(res))
-          `]);
+          const { stdout: genOut } = await execFileAsync(
+            "python",
+            [
+              "-c",
+              "import sys, json; from scripts.hotmail_bulk_token_generator import generate_refresh_token_for_account; print(json.dumps(generate_refresh_token_for_account(sys.argv[1], sys.argv[2])))",
+              email,
+              password,
+            ],
+            { timeout: 25000 }
+          );
           const genRes = JSON.parse(genOut.trim());
-          if (genRes && genRes.refresh_token) {
-            // Re-attempt using modern token
+          if (genRes && genRes.refresh_token && !String(genRes.note || "").includes("Sentinel")) {
+            // Re-attempt using real modern token
             return syncHotmailAccount({
               email,
               refreshToken: genRes.refresh_token,

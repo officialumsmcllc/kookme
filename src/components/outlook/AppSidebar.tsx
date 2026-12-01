@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: Inlook.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 "use client";
@@ -47,9 +47,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const linkedAccounts = mailboxes.filter(
     (b) =>
       b.isLinked ||
+      b.provider === "microsoft" ||
       b.address.toLowerCase().includes("@outlook.") ||
       b.address.toLowerCase().includes("@hotmail.")
   );
+  const activeCount = linkedAccounts.filter((b) => b.isLinked).length;
 
   return (
     <div className="w-[220px] flex flex-col justify-between py-3 px-3 bg-white text-xs select-none border-r border-[#edebe9] shrink-0">
@@ -68,14 +70,14 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           <div className="mb-3.5 p-2 bg-[#f0f9ff] border border-[#bae6fd] rounded-lg">
             <div className="flex items-center justify-between text-[10px] font-bold text-[#0369a1] mb-1.5 uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Connected Outlook
+                <span className={`w-2 h-2 rounded-full ${activeCount > 0 ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+                Outlook Sync
               </span>
               <span className="text-[9px] bg-sky-200/70 text-sky-900 px-1.5 py-0.2 rounded-full font-mono">
-                {linkedAccounts.length}
+                {activeCount}/{linkedAccounts.length}
               </span>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 max-h-48 overflow-y-auto pr-0.5">
               {linkedAccounts.map((box) => {
                 const isCurrent = box.address.toLowerCase() === currentMailbox.toLowerCase();
                 return (
@@ -87,12 +89,16 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                         ? "bg-[#0284c7] text-white font-semibold shadow-xs"
                         : "text-[#0f172a] hover:bg-sky-100/70"
                     }`}
-                    title={`Connected Outlook: ${box.address}`}
+                    title={box.lastError || `Outlook: ${box.address} (${box.isLinked ? "Connected" : "Token Required"})`}
                   >
                     <span className="truncate font-mono text-[11px]">{box.address}</span>
-                    {isCurrent && (
-                      <span className="text-[9px] uppercase font-bold bg-white/20 px-1 rounded ml-1 shrink-0">
+                    {box.isLinked ? (
+                      <span className={`text-[9px] uppercase font-bold px-1 rounded ml-1 shrink-0 ${isCurrent ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-700"}`}>
                         Live
+                      </span>
+                    ) : (
+                      <span className={`text-[9px] uppercase font-bold px-1 rounded ml-1 shrink-0 ${isCurrent ? "bg-amber-400/30 text-white" : "bg-amber-100 text-amber-700"}`}>
+                        Auth
                       </span>
                     )}
                   </button>
@@ -285,7 +291,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             <div className="bg-[#0078d4] h-full w-[12%]" />
           </div>
           <div className="text-[10px] text-[#a19f9d] pt-1">
-            InlookMail &bull; Enterprise Webmail
+            InlookLive &bull; Enterprise Webmail
           </div>
         </div>
       </div>

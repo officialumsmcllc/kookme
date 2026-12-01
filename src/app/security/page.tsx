@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Security Architecture)
+ * Project: InlookLive.com (Security Architecture)
  * ============================================================== */
 
 import React from "react";
@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Security Architecture & Cryptography - InlookMail.com",
-  description: "Enterprise security architecture, sub-100ms OTP Sentinel engine, TLS 1.3 transit encryption, and MySQL schema isolation at InlookMail.com.",
+  title: "Security Architecture & Cryptography - InlookLive.com",
+  description: "Enterprise security architecture, sub-100ms OTP Sentinel engine, TLS 1.3 transit encryption, and MySQL schema isolation at InlookLive.com.",
 };
 
 export default function SecurityPage() {
@@ -60,7 +60,7 @@ export default function SecurityPage() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-base tracking-tight text-slate-900">InlookMail</span>
+              <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">Sentinel Security</span>
@@ -90,7 +90,7 @@ export default function SecurityPage() {
             Built from Ground Up for High-Speed Security &amp; Privacy
           </h1>
           <p className="text-sm text-slate-600">
-            InlookMail combines authentic enterprise webmail ergonomics with sub-100ms automated verification processing and zero data-mining.
+            InlookLive combines authentic enterprise webmail ergonomics with sub-100ms automated verification processing and zero data-mining.
           </p>
         </div>
 
@@ -124,7 +124,7 @@ export default function SecurityPage() {
             <div className="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 space-y-2">
               <div className="text-blue-400 font-bold">1. MX Ingestion</div>
               <p className="text-slate-300 text-[11px] leading-relaxed">
-                Inbound mail lands on <code className="text-white">mail.inlookmail.com</code> via TLS-enforced port 25 relay.
+                Inbound mail lands on <code className="text-white">mail.inlooklive.com</code> via TLS-enforced port 25 relay.
               </p>
             </div>
             <div className="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 space-y-2">
@@ -177,7 +177,7 @@ export default function SecurityPage() {
           <Link href="/status" className="hover:text-blue-600">System Status</Link>
         </div>
         <div>
-          &copy; 2026 InlookMail.com &bull; Security &amp; Compliance
+          &copy; 2026 InlookLive.com &bull; Security &amp; Compliance
         </div>
       </footer>
     </div>

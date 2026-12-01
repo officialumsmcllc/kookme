@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Distinctive Webmail & Admin Platform)
+ * Project: InlookLive.com (Distinctive Webmail & Admin Platform)
  * ============================================================== */
 
 "use client";
@@ -32,9 +32,9 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const fillDemoCredentials = () => {
-    setEmail("official@inlookmail.com");
+    setEmail("official@inlooklive.com");
     setPassword("password123");
-    setQuickInput("official@inlookmail.com:password123");
+    setQuickInput("official@inlooklive.com:password123");
   };
 
   useEffect(() => {
@@ -128,7 +128,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <h1 className="text-xl font-bold tracking-tight text-white">InlookMail.com</h1>
+            <h1 className="text-xl font-bold tracking-tight text-white">InlookLive.com</h1>
             <p className="text-xs text-blue-100 mt-0.5">
               Secure Webmail &amp; Private Inbox Platform
             </p>
@@ -187,7 +187,7 @@ export default function LoginPage() {
                       type="text"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="user@inlookmail.com"
+                      placeholder="user@inlooklive.com"
                       className="w-full h-[40px] pl-9 pr-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                       required
                     />
@@ -229,7 +229,7 @@ export default function LoginPage() {
                   disabled={isLoading}
                   className="w-full h-[42px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>{isLoading ? "Signing In..." : "Sign In to InlookMail"}</span>
+                  <span>{isLoading ? "Signing In..." : "Sign In to InlookLive"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -254,7 +254,7 @@ export default function LoginPage() {
                     type="text"
                     value={quickInput}
                     onChange={(e) => setQuickInput(e.target.value)}
-                    placeholder="official@inlookmail.com:password123"
+                    placeholder="official@inlooklive.com:password123"
                     className="w-full h-[40px] px-3 font-mono text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                     required
                   />
@@ -273,7 +273,7 @@ export default function LoginPage() {
 
             {/* Links footer */}
             <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500">New to InlookMail?</span>
+              <span className="text-slate-500">New to InlookLive?</span>
               <Link href="/signup" className="text-blue-600 hover:underline font-semibold">
                 Create an account &rarr;
               </Link>
@@ -285,12 +285,12 @@ export default function LoginPage() {
       {/* Footer */}
       <footer className="w-full max-w-[800px] flex flex-wrap items-center justify-between text-[11px] text-slate-500 px-4 mt-6">
         <div className="flex items-center gap-3">
-          <span>InlookMail Enterprise Suite</span>
+          <span>InlookLive Enterprise Suite</span>
           <span className="text-slate-300">&bull;</span>
           <span>TLS 1.3 / DKIM / SPF Verified</span>
         </div>
         <div>
-          &copy; 2026 InlookMail.com &bull; Enterprise Webmail
+          &copy; 2026 InlookLive.com &bull; Enterprise Webmail
         </div>
       </footer>
     </div>

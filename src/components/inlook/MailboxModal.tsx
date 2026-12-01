@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: Inlook.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 "use client";
@@ -155,7 +155,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                     type="text"
                     value={customInput}
                     onChange={(e) => setCustomInput(e.target.value)}
-                    placeholder="custom@inlookmail.com"
+                    placeholder="custom@inlooklive.com"
                     className="flex-1 px-3 py-2 border border-[#edebe9] rounded-md focus:outline-none focus:border-[#0078d4] text-xs"
                   />
                   <button
@@ -196,6 +196,14 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                               Connected Outlook
                             </span>
+                          ) : box.syncStatus === "error" ? (
+                            <span className="text-[10px] text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full font-medium">
+                              Reconnect Required
+                            </span>
+                          ) : box.syncStatus === "needs_token" ? (
+                            <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">
+                              Token Needed
+                            </span>
                           ) : box.label ? (
                             <span className="text-[10px] text-[#605e5c] bg-gray-100 px-1.5 py-0.5 rounded">
                               {box.label}
@@ -227,7 +235,8 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                   1. Get Latest OTP Code (JSON API):
                 </label>
                 <div className="bg-[#1e1e1e] text-green-400 p-3 rounded font-mono text-[11px] overflow-x-auto select-all">
-                  curl -X GET &quot;http://localhost:3000/api/otp?mailbox={currentMailbox}&quot;
+                  curl -X GET &quot;https://inlooklive.com/api/otp?mailbox={currentMailbox}&quot; \<br />
+                  &nbsp;&nbsp;-H &quot;x-inlook-api-key: YOUR_INLOOK_API_KEY&quot;
                 </div>
               </div>
 
@@ -236,14 +245,14 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                   2. Push Incoming Email (Webhook Endpoint):
                 </label>
                 <div className="bg-[#1e1e1e] text-green-400 p-3 rounded font-mono text-[11px] overflow-x-auto select-all">
-                  curl -X POST &quot;http://localhost:3000/api/emails&quot; \<br />
+                  curl -X POST &quot;https://inlooklive.com/api/emails&quot; \<br />
                   &nbsp;&nbsp;-H &quot;Content-Type: application/json&quot; \<br />
                   &nbsp;&nbsp;-d &apos;&#123;&quot;mailbox&quot;: &quot;{currentMailbox}&quot;, &quot;subject&quot;: &quot;Security OTP&quot;, &quot;bodyText&quot;: &quot;Your OTP is 849201&quot;&#125;&apos;
                 </div>
               </div>
 
               <div className="text-[11px] text-[#605e5c] border-t border-[#edebe9] pt-3">
-                Built &amp; Maintained by: <span className="font-semibold text-[#201f1e]">InlookMail Systems</span>
+                Built &amp; Maintained by: <span className="font-semibold text-[#201f1e]">InlookLive Systems</span>
               </div>
             </div>
           )}

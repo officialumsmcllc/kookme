@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Terms of Service)
+ * Project: InlookLive.com (Terms of Service)
  * ============================================================== */
 
 import React from "react";
@@ -9,8 +9,8 @@ import Link from "next/link";
 import { Scale, ArrowLeft, Mail, AlertTriangle, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Service - InlookMail.com",
-  description: "Terms and Conditions governing the use of InlookMail.com private webmail and API services.",
+  title: "Terms of Service - InlookLive.com",
+  description: "Terms and Conditions governing the use of InlookLive.com private webmail and API services.",
 };
 
 export default function TermsOfServicePage() {
@@ -24,7 +24,7 @@ export default function TermsOfServicePage() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-base tracking-tight text-slate-900">InlookMail</span>
+              <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">Terms of Service</span>
@@ -52,7 +52,7 @@ export default function TermsOfServicePage() {
             </div>
             <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Terms of Service</h1>
             <p className="text-xs text-slate-400 mt-2">
-              Last Updated: November 28, 2026 &bull; Standard Commercial Terms &bull; InlookMail Enterprise
+              Last Updated: November 28, 2026 &bull; Standard Commercial Terms &bull; InlookLive Enterprise
             </p>
           </div>
 
@@ -60,14 +60,14 @@ export default function TermsOfServicePage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">1. Acceptance of Terms</h2>
               <p>
-                By creating an account, accessing the webmail client, or using the InlookMail automation API, you agree to be bound by these Terms of Service. If you do not agree to these terms, you must refrain from using the platform.
+                By creating an account, accessing the webmail client, or using the InlookLive automation API, you agree to be bound by these Terms of Service. If you do not agree to these terms, you must refrain from using the platform.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">2. Account Eligibility &amp; Security</h2>
               <p>
-                When registering for an `@inlookmail.com` account, you are responsible for maintaining the confidentiality of your credentials. You agree to:
+                When registering for an `@inlooklive.com` account, you are responsible for maintaining the confidentiality of your credentials. You agree to:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
                 <li>Provide accurate credentials upon signup.</li>
@@ -84,7 +84,7 @@ export default function TermsOfServicePage() {
                   <span>Strict Prohibitions</span>
                 </div>
                 <p className="text-xs">
-                  InlookMail enforces strict zero-tolerance policies against malicious activity. You agree NOT to use InlookMail services to:
+                  InlookLive enforces strict zero-tolerance policies against malicious activity. You agree NOT to use InlookLive services to:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-xs text-amber-800">
                   <li>Distribute unsolicited bulk email (spam) or commercial marketing campaigns without recipient consent.</li>
@@ -105,7 +105,7 @@ export default function TermsOfServicePage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">5. Intellectual Property &amp; Branding</h2>
               <p>
-                The InlookMail platform, Sentinel OTP engine, user interface designs, custom SVGs, and automated tooling are the exclusive proprietary property of InlookMail.com. Unauthorized copying, reverse engineering, or redistributing the source code without permission is strictly prohibited.
+                The InlookLive platform, Sentinel OTP engine, user interface designs, custom SVGs, and automated tooling are the exclusive proprietary property of InlookLive.com. Unauthorized copying, reverse engineering, or redistributing the source code without permission is strictly prohibited.
               </p>
             </section>
 
@@ -122,7 +122,7 @@ export default function TermsOfServicePage() {
                 For legal correspondence, abuse reporting, or copyright notifications, please reach:
               </p>
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono text-slate-700">
-                support@inlookmail.com &bull; legal@inlookmail.com
+                support@inlooklive.com &bull; legal@inlooklive.com
               </div>
             </section>
           </div>
@@ -140,7 +140,7 @@ export default function TermsOfServicePage() {
           <Link href="/status" className="hover:text-blue-600">System Status</Link>
         </div>
         <div>
-          &copy; 2026 InlookMail.com &bull; All rights reserved.
+          &copy; 2026 InlookLive.com &bull; All rights reserved.
         </div>
       </footer>
     </div>

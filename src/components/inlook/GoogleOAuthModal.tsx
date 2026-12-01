@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Google OAuth2 & Gmail Sync Modal)
+ * Project: InlookLive.com (Google OAuth2 & Gmail Sync Modal)
  * ============================================================== */
 
 "use client";

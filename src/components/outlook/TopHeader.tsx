@@ -41,6 +41,7 @@ interface TopHeaderProps {
   searchQuery: string;
   currentUser?: { name: string; email: string; role: string } | null;
   onSignOut?: () => void;
+  isCurrentLinked?: boolean;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -58,6 +59,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   searchQuery,
   currentUser,
   onSignOut,
+  isCurrentLinked,
 }) => {
   const [copied, setCopied] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -115,10 +117,21 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Current Active Mailbox Capsule */}
         <div className="flex items-center bg-white/15 text-white rounded-lg px-2.5 py-1 text-xs border border-white/20 shadow-xs backdrop-blur-xs">
           {(currentMailbox.toLowerCase().includes("@outlook.") || currentMailbox.toLowerCase().includes("@hotmail.")) && (
-            <span className="flex items-center gap-1 bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[10px] px-1.5 py-0.5 rounded mr-2 font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Connected
-            </span>
+            isCurrentLinked ? (
+              <span className="flex items-center gap-1 bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[10px] px-1.5 py-0.5 rounded mr-2 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Connected
+              </span>
+            ) : (
+              <button
+                onClick={onOpenHotmailModal}
+                className="flex items-center gap-1 bg-amber-500/25 border border-amber-300/50 text-amber-100 text-[10px] px-1.5 py-0.5 rounded mr-2 font-medium hover:bg-amber-500/40 transition-colors cursor-pointer"
+                title="Click to connect or refresh Microsoft OAuth token"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />
+                Token Needed
+              </button>
+            )
           )}
           <span className="font-mono text-[11px] font-medium mr-2 max-w-[170px] truncate" title={currentMailbox}>
             {currentMailbox}

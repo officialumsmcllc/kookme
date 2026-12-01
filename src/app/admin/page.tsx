@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Distinctive Webmail & Admin Platform)
+ * Project: InlookLive.com (Distinctive Webmail & Admin Platform)
  * ============================================================== */
 
 "use client";
@@ -62,7 +62,7 @@ const ADMIN_HEADERS = {
 
 export default function AdminPage() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
-  const [adminEmail, setAdminEmail] = useState("admin@inlookmail.com");
+  const [adminEmail, setAdminEmail] = useState("admin@inlooklive.com");
   const [adminPassword, setAdminPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -262,29 +262,29 @@ export default function AdminPage() {
 
   const handleDownloadTxt = () => {
     if (bulkGenerated.length === 0) return;
-    const header = "# ==============================================================\n# Platform: InlookMail.com Enterprise Mailbox Generator\n# Format: email:password\n# ==============================================================\n\n";
+    const header = "# ==============================================================\n# Platform: InlookLive.com Enterprise Mailbox Generator\n# Format: email:password\n# ==============================================================\n\n";
     const body = bulkGenerated.map((item) => `${item.address}:${item.password}`).join("\n");
     const blob = new Blob([header + body], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `inlookmail_bulk_${Date.now()}.txt`;
+    a.download = `inlooklive_bulk_${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const handleDownloadCsv = () => {
     if (bulkGenerated.length === 0) return;
-    const header = "# Platform: InlookMail.com Mailbox Export\nAddress,Password,Domain,Status,CreatedDate\n";
+    const header = "# Platform: InlookLive.com Mailbox Export\nAddress,Password,Domain,Status,CreatedDate\n";
     const dateStr = new Date().toISOString();
     const rows = bulkGenerated
-      .map((item) => `${item.address},${item.password},inlookmail.com,active,${dateStr}`)
+      .map((item) => `${item.address},${item.password},inlooklive.com,active,${dateStr}`)
       .join("\n");
     const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `inlookmail_accounts_${Date.now()}.csv`;
+    a.download = `inlooklive_accounts_${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -431,7 +431,7 @@ export default function AdminPage() {
                   type="text"
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  placeholder="admin@inlookmail.com"
+                  placeholder="admin@inlooklive.com"
                   className="w-full h-[40px] px-3 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
                   required
                 />
@@ -510,7 +510,7 @@ export default function AdminPage() {
               </span>
             </div>
             <span className="text-[9px] text-slate-400 leading-none">
-              InlookMail.com Enterprise Administration Suite
+              InlookLive.com Enterprise Administration Suite
             </span>
           </div>
         </div>
@@ -751,7 +751,7 @@ export default function AdminPage() {
                       {stats.totalMailboxes}
                     </div>
                     <div className="text-[11px] text-slate-500 mt-0.5">
-                      Domain: InlookMail.com
+                      Domain: InlookLive.com
                     </div>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-xs">
@@ -848,7 +848,7 @@ export default function AdminPage() {
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between py-2 border-b border-slate-100">
                       <span className="text-slate-500">Primary Domain</span>
-                      <span className="font-semibold text-blue-600">InlookMail.com</span>
+                      <span className="font-semibold text-blue-600">InlookLive.com</span>
                     </div>
                     <div className="flex justify-between py-2 border-b border-slate-100">
                       <span className="text-slate-500">Database Engine</span>
@@ -856,7 +856,7 @@ export default function AdminPage() {
                     </div>
                     <div className="flex justify-between py-2 border-b border-slate-100">
                       <span className="text-slate-500">MX Ingestion Node</span>
-                      <span className="font-mono text-emerald-700">mail.inlookmail.com</span>
+                      <span className="font-mono text-emerald-700">mail.inlooklive.com</span>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-slate-500">Security Layer</span>
@@ -917,13 +917,13 @@ export default function AdminPage() {
             <div className="space-y-6 max-w-6xl">
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-xl font-bold text-slate-900">InlookMail SEO &amp; Google Rank Center</h1>
+                  <h1 className="text-xl font-bold text-slate-900">InlookLive SEO &amp; Google Rank Center</h1>
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
                     Audited: 98/100
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Complete on-page SEO, technical audit, Schema.org JSON-LD validator, and Google #1 ranking assistant for InlookMail.com.
+                  Complete on-page SEO, technical audit, Schema.org JSON-LD validator, and Google #1 ranking assistant for InlookLive.com.
                 </p>
               </div>
 
@@ -988,14 +988,14 @@ export default function AdminPage() {
                         <div className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
                           I
                         </div>
-                        <span className="font-semibold">InlookMail</span>
-                        <span className="text-slate-400">&rsaquo; https://inlookmail.com</span>
+                        <span className="font-semibold">InlookLive</span>
+                        <span className="text-slate-400">&rsaquo; https://inlooklive.com</span>
                       </div>
                       <h4 className="text-lg text-[#1a0dab] hover:underline cursor-pointer font-medium leading-snug">
-                        InlookMail.com - Secure Private Webmail &amp; Business Email
+                        InlookLive.com - Secure Private Webmail &amp; Business Email
                       </h4>
                       <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                        InlookMail is an enterprise-grade private webmail service featuring authentic white theme UI, instant mailbox provisioning, automatic OTP extraction, and enterprise MySQL security.
+                        InlookLive is an enterprise-grade private webmail service featuring authentic white theme UI, instant mailbox provisioning, automatic OTP extraction, and enterprise MySQL security.
                       </p>
                     </div>
                   </div>
@@ -1010,20 +1010,20 @@ export default function AdminPage() {
                   <div className="space-y-3 text-xs">
                     <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                       <div className="font-bold text-slate-700 mb-1">&lt;title&gt; Tag (58 Characters — Optimal: 50-60)</div>
-                      <code className="text-blue-600 font-mono text-[11px]">InlookMail.com - Outlook Webmail, Private Inboxes &amp; Admin Suite</code>
+                      <code className="text-blue-600 font-mono text-[11px]">InlookLive.com - Outlook Webmail, Private Inboxes &amp; Admin Suite</code>
                     </div>
 
                     <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                       <div className="font-bold text-slate-700 mb-1">&lt;meta name=&quot;description&quot;&gt; (148 Characters — Optimal: 140-160)</div>
                       <code className="text-slate-800 font-mono text-[11px]">
-                        Next-gen private webmail platform for InlookMail.com with authentic white theme, instant inboxes, MySQL backend, and automatic OTP extraction.
+                        Next-gen private webmail platform for InlookLive.com with authentic white theme, instant inboxes, MySQL backend, and automatic OTP extraction.
                       </code>
                     </div>
 
                     <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                       <div className="font-bold text-slate-700 mb-1">OpenGraph &amp; Twitter Cards</div>
                       <div className="grid grid-cols-2 gap-2 font-mono text-[11px] text-slate-600">
-                        <div>og:title &bull; InlookMail Enterprise</div>
+                        <div>og:title &bull; InlookLive Enterprise</div>
                         <div>og:image &bull; /favicon.svg</div>
                         <div>og:type &bull; website</div>
                         <div>twitter:card &bull; summary_large_image</div>
@@ -1059,7 +1059,7 @@ Allow: /signup
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://inlookmail.com/sitemap.xml`}
+Sitemap: https://inlooklive.com/sitemap.xml`}
                     </pre>
                   </div>
 
@@ -1072,16 +1072,16 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                       {`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://inlookmail.com/</loc>
+    <loc>https://inlooklive.com/</loc>
     <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
     <priority>1.00</priority>
   </url>
   <url>
-    <loc>https://inlookmail.com/login</loc>
+    <loc>https://inlooklive.com/login</loc>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://inlookmail.com/signup</loc>
+    <loc>https://inlooklive.com/signup</loc>
     <priority>0.80</priority>
   </url>
 </urlset>`}
@@ -1106,8 +1106,8 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "InlookMail",
-      "url": "https://inlookmail.com",
+      "name": "InlookLive",
+      "url": "https://inlooklive.com",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "All",
       "browserRequirements": "Requires JavaScript. Requires HTML5.",
@@ -1120,9 +1120,9 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
     },
     {
       "@type": "Organization",
-      "name": "InlookMail Enterprise",
-      "url": "https://inlookmail.com",
-      "logo": "https://inlookmail.com/favicon.svg"
+      "name": "InlookLive Enterprise",
+      "url": "https://inlooklive.com",
+      "logo": "https://inlooklive.com/favicon.svg"
     }
   ]
 }`}
@@ -1136,7 +1136,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                   <div>
                     <h3 className="font-bold text-sm text-slate-900">Google Rank #1 Growth Checklist</h3>
                     <p className="text-xs text-slate-500">
-                      Step-by-step roadmap to achieve top search ranking for InlookMail.com on Google.
+                      Step-by-step roadmap to achieve top search ranking for InlookLive.com on Google.
                     </p>
                   </div>
 
@@ -1149,7 +1149,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                       },
                       {
                         title: "2. Submit XML Sitemap to Google Indexer",
-                        desc: "Submit https://inlookmail.com/sitemap.xml inside Search Console for instant crawling of homepage, login, and signup pages.",
+                        desc: "Submit https://inlooklive.com/sitemap.xml inside Search Console for instant crawling of homepage, login, and signup pages.",
                         done: true,
                       },
                       {
@@ -1164,7 +1164,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                       },
                       {
                         title: "5. High-Authority Backlink Acquisition",
-                        desc: "Submit InlookMail.com to Product Hunt, GitHub awesome-selfhosted lists, and tech directories to build domain authority.",
+                        desc: "Submit InlookLive.com to Product Hunt, GitHub awesome-selfhosted lists, and tech directories to build domain authority.",
                         done: false,
                       },
                     ].map((step, idx) => (
@@ -1194,7 +1194,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">Users &amp; Accounts</h1>
                   <p className="text-xs text-slate-500">
-                    Manage accounts, roles, and private inboxes on InlookMail.com
+                    Manage accounts, roles, and private inboxes on InlookLive.com
                   </p>
                 </div>
                 <button
@@ -1288,7 +1288,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">Central OTP &amp; Mail Interceptor</h1>
                   <p className="text-xs text-slate-500">
-                    Live stream of all incoming messages and extracted verification codes across InlookMail.com
+                    Live stream of all incoming messages and extracted verification codes across InlookLive.com
                   </p>
                 </div>
 
@@ -1418,7 +1418,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                       Domain
                     </label>
                     <div className="h-[40px] px-3 bg-slate-100 border border-slate-200 rounded-lg text-xs font-mono font-semibold flex items-center text-slate-700">
-                      @inlookmail.com
+                      @inlooklive.com
                     </div>
                   </div>
                 </div>
@@ -1640,7 +1640,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
               <div>
                 <h1 className="text-xl font-bold text-slate-900">Domain &amp; DNS Management</h1>
                 <p className="text-xs text-slate-500">
-                  Active domain routing and MX records for InlookMail.com
+                  Active domain routing and MX records for InlookLive.com
                 </p>
               </div>
 
@@ -1651,7 +1651,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                       <Globe className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="font-bold text-sm text-slate-900">InlookMail.com</div>
+                      <div className="font-bold text-sm text-slate-900">InlookLive.com</div>
                       <div className="text-[11px] text-slate-500">Default Primary Inbound Domain</div>
                     </div>
                   </div>
@@ -1679,21 +1679,21 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                       <tr>
                         <td className="py-2.5 px-3.5 font-bold text-blue-600">MX</td>
                         <td className="py-2.5 px-3.5">@</td>
-                        <td className="py-2.5 px-3.5">mail.inlookmail.com</td>
+                        <td className="py-2.5 px-3.5">mail.inlooklive.com</td>
                         <td className="py-2.5 px-3.5">10</td>
                         <td className="py-2.5 px-3.5 text-right text-emerald-600 font-sans font-bold">OK</td>
                       </tr>
                       <tr>
                         <td className="py-2.5 px-3.5 font-bold text-blue-600">TXT</td>
                         <td className="py-2.5 px-3.5">@</td>
-                        <td className="py-2.5 px-3.5">v=spf1 include:inlookmail.com ~all</td>
+                        <td className="py-2.5 px-3.5">v=spf1 include:inlooklive.com ~all</td>
                         <td className="py-2.5 px-3.5">—</td>
                         <td className="py-2.5 px-3.5 text-right text-emerald-600 font-sans font-bold">OK</td>
                       </tr>
                       <tr>
                         <td className="py-2.5 px-3.5 font-bold text-blue-600">CNAME</td>
                         <td className="py-2.5 px-3.5">inlook._domainkey</td>
-                        <td className="py-2.5 px-3.5">dkim.inlookmail.com</td>
+                        <td className="py-2.5 px-3.5">dkim.inlooklive.com</td>
                         <td className="py-2.5 px-3.5">—</td>
                         <td className="py-2.5 px-3.5 text-right text-emerald-600 font-sans font-bold">OK</td>
                       </tr>
@@ -1723,7 +1723,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                     Returns the latest verification code extracted for any given mailbox.
                   </p>
                   <pre className="bg-slate-950 text-emerald-400 p-3.5 rounded-lg text-[11px] font-mono overflow-x-auto select-all border border-slate-800">
-                    curl -X GET &quot;http://localhost:3000/api/otp?mailbox=official@inlookmail.com&quot;
+                    curl -X GET &quot;https://inlooklive.com/api/otp?mailbox=official@inlooklive.com&quot; -H &quot;x-inlook-api-key: YOUR_INLOOK_API_KEY&quot;
                   </pre>
                 </div>
 
@@ -1732,12 +1732,12 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                     2. Webhook / Mail Ingestion Endpoint (POST):
                   </h3>
                   <p className="text-[11px] text-slate-500 mb-2">
-                    Push incoming emails directly into any InlookMail inbox from external SMTP workers or Mailgun.
+                    Push incoming emails directly into any InlookLive inbox from external SMTP workers or Mailgun.
                   </p>
                   <pre className="bg-slate-950 text-emerald-400 p-3.5 rounded-lg text-[11px] font-mono overflow-x-auto select-all border border-slate-800">
-                    curl -X POST &quot;http://localhost:3000/api/emails&quot; \<br />
+                    curl -X POST &quot;https://inlooklive.com/api/emails&quot; \<br />
                     &nbsp;&nbsp;-H &quot;Content-Type: application/json&quot; \<br />
-                    &nbsp;&nbsp;-d &apos;&#123;&quot;mailbox&quot;: &quot;official@inlookmail.com&quot;, &quot;subject&quot;: &quot;Your Code: 83921&quot;, &quot;bodyText&quot;: &quot;Your OTP is 83921&quot;&#125;&apos;
+                    &nbsp;&nbsp;-d &apos;&#123;&quot;mailbox&quot;: &quot;official@inlooklive.com&quot;, &quot;subject&quot;: &quot;Your Code: 83921&quot;, &quot;bodyText&quot;: &quot;Your OTP is 83921&quot;&#125;&apos;
                   </pre>
                 </div>
               </div>
@@ -1760,7 +1760,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
           <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-md p-6 text-xs">
             <h2 className="text-sm font-bold text-slate-900 mb-1">Provision New Mailbox</h2>
             <p className="text-xs text-slate-500 mb-4">
-              Create a custom mailbox on InlookMail.com
+              Create a custom mailbox on InlookLive.com
             </p>
 
             <form onSubmit={handleCreateMailbox} className="space-y-4">
@@ -1768,7 +1768,7 @@ Sitemap: https://inlookmail.com/sitemap.xml`}
                 type="text"
                 value={newBoxAddress}
                 onChange={(e) => setNewBoxAddress(e.target.value)}
-                placeholder="username@inlookmail.com"
+                placeholder="username@inlooklive.com"
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
                 autoFocus
                 required

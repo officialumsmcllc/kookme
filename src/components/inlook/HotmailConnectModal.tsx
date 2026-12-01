@@ -1,12 +1,12 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Hotmail & Outlook 1-Second Connection Modal)
+ * Project: InlookLive.com (Hotmail & Outlook 1-Second Connection Modal)
  * ============================================================== */
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Mail,
@@ -26,18 +26,28 @@ interface HotmailConnectModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConnectSuccess?: (mailbox: string) => void;
+  initialEmail?: string;
 }
 
 export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
   isOpen,
   onClose,
   onConnectSuccess,
+  initialEmail,
 }) => {
   // Input fields
   const [comboInput, setComboInput] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
+
+  useEffect(() => {
+    if (isOpen && initialEmail && (initialEmail.toLowerCase().includes("@outlook.") || initialEmail.toLowerCase().includes("@hotmail."))) {
+      setEmail(initialEmail);
+      setError(null);
+      setResult(null);
+    }
+  }, [isOpen, initialEmail]);
 
   // States
   const [loading, setLoading] = useState(false);
@@ -53,15 +63,13 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Auto-fill test demo
-  const handleAutoFillDemo = () => {
-    const demoEmail = `official_${Math.floor(100 + Math.random() * 900)}@hotmail.com`;
-    const demoToken = "demo_M.C518_BAY.0.U.-mockMicrosoftAzureGraphRefreshToken2026";
-    setComboInput(`${demoEmail}|P@ssword2026!|${demoToken}`);
-    setEmail(demoEmail);
-    setPassword("P@ssword2026!");
-    setToken(demoToken);
+  const handleClearFields = () => {
+    setComboInput("");
+    setEmail("");
+    setPassword("");
+    setToken("");
     setError(null);
+    setResult(null);
   };
 
   const handleComboChange = (val: string) => {
@@ -154,7 +162,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                 </span>
               </h2>
               <p className="text-[11px] text-blue-100">
-                Link any @hotmail.com or @outlook.com to receive live OTPs inside InlookMail
+                Link any @hotmail.com or @outlook.com to receive live OTPs inside InlookLive
               </p>
             </div>
           </div>
@@ -177,22 +185,21 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
               </span>
               <button
                 type="button"
-                onClick={handleAutoFillDemo}
+                onClick={handleClearFields}
                 className="text-[10px] font-semibold text-blue-700 hover:text-blue-800 bg-white border border-blue-200 px-2 py-0.5 rounded shadow-2xs flex items-center gap-1 cursor-pointer transition-colors"
               >
-                <Sparkles className="w-3 h-3 text-blue-600" />
-                Auto-fill Test Format
+                Clear Fields
               </button>
             </div>
             <input
               type="text"
               value={comboInput}
               onChange={(e) => handleComboChange(e.target.value)}
-              placeholder="user@hotmail.com|password|refresh_token"
+              placeholder="user@outlook.com|password|M.C555_BAY..."
               className="w-full text-xs px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono text-slate-800"
             />
             <span className="text-[10px] text-blue-800/80 block">
-              Standard format: <code>user@hotmail.com|password|token</code> (Dongvanfb wholesale standard)
+              Standard format: <code>user@outlook.com|password|refresh_token</code>
             </span>
           </div>
 
@@ -215,13 +222,27 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
             <div>
               <label className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-blue-600" />
-                Account Password
+                Account Password (Optional if using Token)
               </label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
+                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                Microsoft OAuth2 Refresh Token (Recommended)
+              </label>
+              <input
+                type="text"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder="M.C555_BAY.0.U..."
                 className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono"
               />
             </div>
@@ -296,7 +317,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
         {/* Modal Footer */}
         <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
           <span className="text-[11px] text-slate-500">
-            Auto-syncs into InlookMail Inbox
+            Auto-syncs into InlookLive Inbox
           </span>
           <div className="flex items-center gap-2">
             <button

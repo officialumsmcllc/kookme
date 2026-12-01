@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: Inlook.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -25,13 +25,17 @@ export async function GET(request: NextRequest) {
     }
 
     // Auto-sync live emails from Microsoft Graph API if this is a linked Hotmail/Outlook account
-    await autoSyncLinkedAccountIfNeeded(mailbox).catch(() => {});
+    const syncResult = await autoSyncLinkedAccountIfNeeded(mailbox).catch((err) => ({
+      synced: false,
+      warning: err?.message,
+    }));
 
     const emails = mailStore.getEmails(mailbox, folder, category);
     return NextResponse.json({
       success: true,
       count: emails.length,
       emails,
+      ...(syncResult.warning ? { syncWarning: syncResult.warning } : {}),
     });
   } catch (error: any) {
     return NextResponse.json(

@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Privacy Policy)
+ * Project: InlookLive.com (Privacy Policy)
  * ============================================================== */
 
 import React from "react";
@@ -9,8 +9,8 @@ import Link from "next/link";
 import { Shield, ArrowLeft, Mail, Lock, CheckCircle2, EyeOff, Server, FileText } from "lucide-react";
 
 export const metadata = {
-  title: "Privacy Policy - InlookMail.com",
-  description: "Official Privacy Policy for InlookMail.com. Learn how we safeguard your email data, OTP verification codes, and personal information.",
+  title: "Privacy Policy - InlookLive.com",
+  description: "Official Privacy Policy for InlookLive.com. Learn how we safeguard your email data, OTP verification codes, and personal information.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-base tracking-tight text-slate-900">InlookMail</span>
+              <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">Privacy &amp; Security</span>
@@ -53,7 +53,7 @@ export default function PrivacyPolicyPage() {
             </div>
             <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Privacy Policy</h1>
             <p className="text-xs text-slate-400 mt-2">
-              Effective Date: November 28, 2026 &bull; Last Revised: Today &bull; Governed by InlookMail Security Protocols
+              Effective Date: November 28, 2026 &bull; Last Revised: Today &bull; Governed by InlookLive Security Protocols
             </p>
           </div>
 
@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
                 <span>1. Commitment to Privacy</span>
               </h2>
               <p>
-                At <strong>InlookMail.com</strong>, we believe privacy is a fundamental human right. Unlike commercial webmail providers who monetize your personal correspondence, InlookMail operates as a private, high-integrity communication and verification platform.
+                At <strong>InlookLive.com</strong>, we believe privacy is a fundamental human right. Unlike commercial webmail providers who monetize your personal correspondence, InlookLive operates as a private, high-integrity communication and verification platform.
               </p>
             </section>
 
@@ -98,7 +98,7 @@ export default function PrivacyPolicyPage() {
               <h2 className="text-lg font-bold text-slate-900">2. Information We Collect</h2>
               <p>We collect only the bare minimum information necessary to provide reliable email delivery and account security:</p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
-                <li><strong>Account Credentials:</strong> Your username (`@inlookmail.com`), secure password hash (salted and hashed via bcrypt/argon2), and account creation timestamp.</li>
+                <li><strong>Account Credentials:</strong> Your username (`@inlooklive.com`), secure password hash (salted and hashed via bcrypt/argon2), and account creation timestamp.</li>
                 <li><strong>Email Communications:</strong> Inbound and outbound message payloads (subject, sender, recipient, body text/HTML, attachments) required for display in your personal webmail inbox.</li>
                 <li><strong>Technical Telemetry:</strong> Anonymized server logs including request timestamps, IP routing coordinates (for DDoS defense and rate limiting), and MX delivery status codes.</li>
               </ul>
@@ -108,7 +108,7 @@ export default function PrivacyPolicyPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">3. How Verification Codes &amp; OTPs Are Processed</h2>
               <p>
-                InlookMail includes the proprietary <strong>Sentinel OTP Extraction Engine</strong>. When an email contains a single-use verification code (from services such as Microsoft, OpenAI, Discord, banks, or social media):
+                InlookLive includes the proprietary <strong>Sentinel OTP Extraction Engine</strong>. When an email contains a single-use verification code (from services such as Microsoft, OpenAI, Discord, banks, or social media):
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
                 <li>The code is recognized using real-time algorithmic pattern matching.</li>
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">4. Data Retention &amp; Permanent Inboxes</h2>
               <p>
-                InlookMail is a <strong>permanent webmail platform</strong> (not a disposable temp mail). Your mailboxes, folders, flagged messages, and inbox state are retained in your private account until you explicitly choose to delete them. You maintain full sovereignty over your mailbox lifecycle.
+                InlookLive is a <strong>permanent webmail platform</strong> (not a disposable temp mail). Your mailboxes, folders, flagged messages, and inbox state are retained in your private account until you explicitly choose to delete them. You maintain full sovereignty over your mailbox lifecycle.
               </p>
             </section>
 
@@ -148,8 +148,8 @@ export default function PrivacyPolicyPage() {
                 For privacy inquiries, audit verification requests, or security notices, reach our administrative team at:
               </p>
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs font-mono space-y-1 text-slate-700">
-                <div><strong>Platform:</strong> InlookMail.com Enterprise</div>
-                <div><strong>Security Desk:</strong> security@inlookmail.com</div>
+                <div><strong>Platform:</strong> InlookLive.com Enterprise</div>
+                <div><strong>Security Desk:</strong> security@inlooklive.com</div>
                 <div><strong>Architecture:</strong> Enterprise Private Sentinel</div>
               </div>
             </section>
@@ -168,7 +168,7 @@ export default function PrivacyPolicyPage() {
           <Link href="/status" className="hover:text-blue-600">System Status</Link>
         </div>
         <div>
-          &copy; 2026 InlookMail.com &bull; Enterprise Privacy Policy
+          &copy; 2026 InlookLive.com &bull; Enterprise Privacy Policy
         </div>
       </footer>
     </div>

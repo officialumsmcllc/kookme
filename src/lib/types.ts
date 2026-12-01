@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 export type EmailFolder =
@@ -49,6 +49,9 @@ export interface Mailbox {
   isCustom?: boolean;
   isLinked?: boolean;
   provider?: "microsoft" | "custom";
+  syncStatus?: "connected" | "needs_token" | "error";
+  lastError?: string;
+  ownerEmail?: string;
 }
 
 export interface User {

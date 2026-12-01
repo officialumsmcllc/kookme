@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Outlook-Style Webmail Platform)
  * ============================================================== */
 
 import {
@@ -332,10 +332,10 @@ const INITIAL_EMAILS: Email[] = [
     fromEmail: "account-security-noreply@accountprotection.microsoft.com",
     toEmail: "official@inlooklive.com",
     subject: "Security code: 849201 for Microsoft services",
-    preview: "Please use the security code below to complete sign-in to your Microsoft InlookMail account. Security code: 849201",
+    preview: "Please use the security code below to complete sign-in to your Microsoft InlookLive account. Security code: 849201",
     bodyHtml: `
       <div style="font-family: -apple-system, sans-serif; max-width: 600px; padding: 24px; color: #1e293b; background-color: #ffffff;">
-        <h2 style="font-size: 20px; font-weight: 700; margin: 0 0 16px 0; color: #2563eb;">InlookMail Security Sentinel</h2>
+        <h2 style="font-size: 20px; font-weight: 700; margin: 0 0 16px 0; color: #2563eb;">InlookLive Security Sentinel</h2>
         <p style="font-size: 15px; line-height: 1.5; color: #334155;">Please use this single-use code to authenticate your login verification:</p>
         <div style="margin: 24px 0; padding: 18px 24px; background-color: #eff6ff; border-left: 4px solid #2563eb; border-radius: 6px;">
           <span style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #2563eb; font-family: monospace;">849201</span>
@@ -410,15 +410,15 @@ const INITIAL_EMAILS: Email[] = [
     fromEmail: "sentinel@inlooklive.com",
     toEmail: "admin@inlooklive.com",
     subject: "Sentinel System Health: MX & SPF Records Fully Synchronized",
-    preview: "All mail delivery routes for InlookMail.com are operating at 100% SLA uptime. Anti-abuse filters active.",
+    preview: "All mail delivery routes for InlookLive.com are operating at 100% SLA uptime. Anti-abuse filters active.",
     bodyHtml: `
       <div style="font-family: sans-serif; padding: 24px; color: #1e293b;">
         <h2 style="color: #2563eb;">Inlook Sentinel System Report</h2>
-        <p>Domain: <strong>InlookMail.com</strong></p>
+        <p>Domain: <strong>InlookLive.com</strong></p>
         <p>Status: All incoming MX servers and webhook ingestion endpoints are online and healthy.</p>
       </div>
     `,
-    bodyText: "All mail delivery routes for InlookMail.com are operating at 100% SLA uptime.",
+    bodyText: "All mail delivery routes for InlookLive.com are operating at 100% SLA uptime.",
     date: new Date(Date.now() - 1200000).toISOString(),
     unread: true,
     flagged: true,
@@ -639,7 +639,7 @@ class MailStore {
     return this.mailboxes;
   }
 
-  public createMailbox(address?: string): Mailbox {
+  public createMailbox(address?: string, ownerEmail?: string): Mailbox {
     const finalAddress = address && address.trim() !== ""
       ? (address.includes("@") ? address.trim().toLowerCase() : `${address.trim().toLowerCase()}@${PRIMARY_DOMAIN}`)
       : `temp.${Math.floor(100000 + Math.random() * 900000)}@${PRIMARY_DOMAIN}`;
@@ -647,13 +647,19 @@ class MailStore {
     const existing = this.mailboxes.find(
       (m) => m.address.toLowerCase() === finalAddress.toLowerCase()
     );
-    if (existing) return existing;
+    if (existing) {
+      if (ownerEmail && !existing.ownerEmail) {
+        existing.ownerEmail = ownerEmail.toLowerCase().trim();
+      }
+      return existing;
+    }
 
     const newBox: Mailbox = {
       address: finalAddress,
       label: "Custom Private Inbox",
       createdAt: new Date().toISOString(),
       isCustom: true,
+      ...(ownerEmail ? { ownerEmail: ownerEmail.toLowerCase().trim() } : {}),
     };
     this.mailboxes.unshift(newBox);
     return newBox;

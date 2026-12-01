@@ -1,7 +1,7 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Developer API Documentation)
+ * Project: InlookLive.com (Developer API Documentation)
  * ============================================================== */
 
 import React from "react";
@@ -20,8 +20,8 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Developer REST API & Webhooks - InlookMail.com",
-  description: "Automate mailbox creation, poll verification OTP codes, and handle inbound webhook events with the InlookMail Developer API.",
+  title: "Developer REST API & Webhooks - InlookLive.com",
+  description: "Automate mailbox creation, poll verification OTP codes, and handle inbound webhook events with the InlookLive Developer API.",
 };
 
 export default function ApiDocsPage() {
@@ -35,7 +35,7 @@ export default function ApiDocsPage() {
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-bold text-base tracking-tight text-slate-900">InlookMail</span>
+              <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
               <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">Developer API</span>
@@ -64,7 +64,7 @@ export default function ApiDocsPage() {
             Developer API &amp; Bot Automation
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
-            Integrate InlookMail into your automated testing frameworks, QA pipelines, and Discord/Telegram bots to dynamically spin up permanent inboxes and instantly extract OTP codes.
+            Integrate InlookLive into your automated testing frameworks, QA pipelines, and Discord/Telegram bots to dynamically spin up permanent inboxes and instantly extract OTP codes.
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export default function ApiDocsPage() {
         <div className="p-4 bg-slate-900 text-white rounded-xl border border-slate-800 font-mono text-xs flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-slate-400">Base URL:</span>
-            <span className="text-blue-400 font-bold">https://inlookmail.com/api</span>
+            <span className="text-blue-400 font-bold">https://inlooklive.com/api</span>
           </div>
           <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">JSON / HTTPS</span>
         </div>
@@ -87,14 +87,15 @@ export default function ApiDocsPage() {
               <span className="text-xs text-slate-500 ml-auto hidden sm:inline">Create or generate inbox</span>
             </div>
             <p className="text-xs text-slate-600">
-              Creates a new private mailbox under the `@inlookmail.com` domain. You can supply an optional custom address or let the system auto-generate a random secure handle.
+              Creates a new private mailbox under the `@inlooklive.com` domain. You can supply an optional custom address or let the system auto-generate a random secure handle.
             </p>
 
             <div className="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto">
               <div className="text-slate-500 mb-2"># Request Example (cURL)</div>
-              <div>curl -X POST https://inlookmail.com/api/mailboxes \</div>
+              <div>curl -X POST https://inlooklive.com/api/mailboxes \</div>
               <div>&nbsp;&nbsp;-H &quot;Content-Type: application/json&quot; \</div>
-              <div>&nbsp;&nbsp;-d &apos;&#123;&quot;address&quot;: &quot;bot-tester@inlookmail.com&quot;&#125;&apos;</div>
+              <div>&nbsp;&nbsp;-H &quot;x-inlook-api-key: YOUR_INLOOK_API_KEY&quot; \</div>
+              <div>&nbsp;&nbsp;-d &apos;&#123;&quot;address&quot;: &quot;bot-tester@inlooklive.com&quot;&#125;&apos;</div>
             </div>
           </div>
 
@@ -106,7 +107,7 @@ export default function ApiDocsPage() {
               <span className="text-xs text-slate-500 ml-auto hidden sm:inline">Sub-100ms OTP Poller</span>
             </div>
             <p className="text-xs text-slate-600">
-              Retrieves the latest auto-extracted verification code for the specified mailbox. Designed for high-frequency test automation runners.
+              Retrieves the latest auto-extracted verification code for the specified mailbox. Pass <code className="bg-slate-100 px-1 rounded">x-inlook-api-key</code> for authenticated bot access.
             </p>
 
             <div className="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto">
@@ -114,10 +115,11 @@ export default function ApiDocsPage() {
               <pre className="text-emerald-400">
 {`{
   "success": true,
-  "mailbox": "official@inlookmail.com",
+  "found": true,
+  "mailbox": "official@inlooklive.com",
   "otp": "849201",
   "subject": "Security code: 849201 for Microsoft services",
-  "from": "Microsoft Account Team",
+  "sender": "account-security-noreply@accountprotection.microsoft.com",
   "receivedAt": "2026-11-28T09:20:00.000Z"
 }`}
               </pre>
@@ -140,11 +142,15 @@ export default function ApiDocsPage() {
               <pre className="text-blue-300">
 {`import requests, time
 
-MAILBOX = "mybot@inlookmail.com"
+MAILBOX = "mybot@inlooklive.com"
+HEADERS = {"x-inlook-api-key": "YOUR_INLOOK_API_KEY"}
 
-# Poll for verification code with 2s timeout
+# Poll for verification code with 2s interval
 for _ in range(15):
-    res = requests.get(f"https://inlookmail.com/api/otp?mailbox={MAILBOX}").json()
+    res = requests.get(
+        f"https://inlooklive.com/api/otp?mailbox={MAILBOX}",
+        headers=HEADERS,
+    ).json()
     if res.get("otp"):
         print(f"Extracted OTP: {res['otp']}")
         break
@@ -166,7 +172,7 @@ for _ in range(15):
           <Link href="/status" className="hover:text-blue-600">System Status</Link>
         </div>
         <div>
-          &copy; 2026 InlookMail.com &bull; Enterprise Developer API
+          &copy; 2026 InlookLive.com &bull; Enterprise Developer API
         </div>
       </footer>
     </div>
