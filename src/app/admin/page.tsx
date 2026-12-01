@@ -397,18 +397,18 @@ export default function AdminPage() {
   if (!isAdminAuthenticated) {
     return (
       <div className="min-h-screen w-full bg-slate-900 flex flex-col justify-between items-center py-10 px-4 text-white font-sans select-none relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-red-600/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="w-full flex justify-center flex-1 items-center z-10">
           <div className="w-full max-w-[420px] bg-slate-800/90 backdrop-blur-md p-8 rounded-2xl border border-slate-700 shadow-2xl">
             <div className="flex flex-col items-center text-center mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 mb-3 border border-blue-400/30">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-red-500/30 mb-3 border border-red-400/30">
                 <ShieldAlert className="w-7 h-7" />
               </div>
               <h1 className="text-xl font-bold tracking-tight text-white">
                 Inlook Sentinel
               </h1>
-              <span className="text-[11px] uppercase tracking-widest text-blue-400 font-semibold mt-0.5">
+              <span className="text-[11px] uppercase tracking-widest text-red-400 font-semibold mt-0.5">
                 Admin Security Gateway
               </span>
               <p className="text-xs text-slate-400 mt-2">
@@ -432,7 +432,7 @@ export default function AdminPage() {
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
                   placeholder="admin@inlooklive.com"
-                  className="w-full h-[40px] px-3 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
+                  className="w-full h-[40px] px-3 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
                   required
                 />
               </div>
@@ -447,14 +447,14 @@ export default function AdminPage() {
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="Enter admin password (e.g. admin)"
-                    className="w-full h-[40px] px-3 pr-10 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
+                    className="w-full h-[40px] px-3 pr-10 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
                     autoFocus
                     required
                   />
                   <Lock className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2" />
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1">
-                  Default credentials: <code className="text-blue-400">admin</code>
+                  Default credentials: <code className="text-red-400">admin</code>
                 </div>
               </div>
 
@@ -462,7 +462,7 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={isAuthenticating}
-                  className="w-full h-[40px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full h-[40px] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2"
                 >
                   <Unlock className="w-4 h-4" />
                   <span>{isAuthenticating ? "Verifying..." : "Unlock Control Center"}</span>
@@ -492,11 +492,11 @@ export default function AdminPage() {
   // 2. UNLOCKED ADMIN DASHBOARD (Authenticated)
   // ========================================================
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] flex flex-col font-sans text-slate-800 select-none">
+    <div className="min-h-screen w-full bg-[#ffffff] flex flex-col font-sans text-slate-800 select-none">
       {/* 1. Inlook Sentinel Brand Header */}
-      <header className="h-[52px] bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white flex items-center justify-between px-5 z-20 shadow-md border-b border-slate-800">
+      <header className="h-[52px] bg-gradient-to-r from-slate-900 via-slate-900 to-rose-950 text-white flex items-center justify-between px-5 z-20 shadow-md border-b border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 border border-blue-400/30">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center text-white shadow-md shadow-red-500/20 border border-red-400/30">
             <Shield className="w-4 h-4" />
           </div>
 
@@ -505,7 +505,7 @@ export default function AdminPage() {
               <span className="font-bold text-sm tracking-tight text-white">
                 Inlook Sentinel
               </span>
-              <span className="text-[10px] bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-2 py-0.5 rounded-full font-semibold shadow-xs">
+              <span className="text-[10px] bg-gradient-to-r from-red-500 to-rose-500 text-white px-2 py-0.5 rounded-full font-semibold shadow-xs">
                 Control Center v3.0
               </span>
             </div>
@@ -527,7 +527,7 @@ export default function AdminPage() {
 
           <Link
             href="/mail"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition-colors shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg transition-colors shadow-xs"
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Webmail Inbox</span>
@@ -544,7 +544,7 @@ export default function AdminPage() {
           </button>
 
           <div
-            className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-blue-600 border border-white/30 flex items-center justify-center font-bold text-xs shadow-xs"
+            className="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-600 to-red-600 border border-white/30 flex items-center justify-center font-bold text-xs shadow-xs"
             title="System Administrator"
           >
             UM
@@ -561,7 +561,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("dashboard")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "dashboard"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -573,7 +573,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("users")}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "users"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -590,16 +590,16 @@ export default function AdminPage() {
               onClick={() => setActiveTab("emails")}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "emails"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
               <div className="flex items-center gap-3">
-                <KeyRound className="w-4 h-4 text-blue-600" />
+                <KeyRound className="w-4 h-4 text-red-600" />
                 <span>Live OTP &amp; Mail Feed</span>
               </div>
               {stats.totalOtps > 0 && (
-                <span className="text-[10px] bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold shadow-xs">
+                <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold shadow-xs">
                   {stats.totalOtps}
                 </span>
               )}
@@ -627,11 +627,11 @@ export default function AdminPage() {
               onClick={() => setActiveTab("bulk")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "bulk"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <FileSpreadsheet className="w-4 h-4 text-indigo-600" />
+              <FileSpreadsheet className="w-4 h-4 text-rose-600" />
               <span>Bulk Mailbox Generator</span>
             </button>
 
@@ -639,7 +639,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("broadcast")}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "broadcast"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -656,7 +656,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("audit")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "audit"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -668,7 +668,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("domains")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "domains"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -680,7 +680,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab("api")}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
                 activeTab === "api"
-                  ? "bg-blue-50 text-blue-700 shadow-xs"
+                  ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
@@ -702,7 +702,7 @@ export default function AdminPage() {
               </button>
             </div>
             <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div className="bg-blue-600 h-full w-[14%]" />
+              <div className="bg-red-600 h-full w-[14%]" />
             </div>
             <div className="text-[10px] text-slate-400">
               Inlook Sentinel &bull; Admin
@@ -737,7 +737,7 @@ export default function AdminPage() {
                       <span>{stats.activeToday} verified online</span>
                     </div>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
+                  <div className="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shadow-xs">
                     <Users className="w-5 h-5" />
                   </div>
                 </div>
@@ -754,7 +754,7 @@ export default function AdminPage() {
                       Domain: InlookLive.com
                     </div>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-xs">
+                  <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shadow-xs">
                     <Mail className="w-5 h-5" />
                   </div>
                 </div>
@@ -781,14 +781,14 @@ export default function AdminPage() {
                     <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                       Intercepted OTPs
                     </div>
-                    <div className="text-2xl font-bold text-blue-600 mt-1 font-mono">
+                    <div className="text-2xl font-bold text-red-600 mt-1 font-mono">
                       {stats.totalOtps}
                     </div>
-                    <div className="text-[11px] text-blue-600 font-semibold mt-0.5">
+                    <div className="text-[11px] text-red-600 font-semibold mt-0.5">
                       Sub-120ms intercept
                     </div>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-xs">
+                  <div className="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shadow-xs">
                     <KeyRound className="w-5 h-5" />
                   </div>
                 </div>
@@ -802,12 +802,12 @@ export default function AdminPage() {
                     <p className="text-xs text-slate-500">Hourly throughput over the past 12 hours</p>
                   </div>
                   <div className="flex items-center gap-4 text-xs font-semibold">
-                    <span className="flex items-center gap-1.5 text-blue-600">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-blue-600" />
+                    <span className="flex items-center gap-1.5 text-red-600">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-red-600" />
                       Inbound Emails
                     </span>
-                    <span className="flex items-center gap-1.5 text-indigo-600">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-indigo-500" />
+                    <span className="flex items-center gap-1.5 text-rose-600">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" />
                       Extracted OTPs
                     </span>
                   </div>
@@ -820,12 +820,12 @@ export default function AdminPage() {
                       <div className="flex items-end gap-1 w-full justify-center h-full">
                         <div
                           style={{ height: `${(item.emails / 150) * 100}%` }}
-                          className="w-3 bg-blue-500 group-hover:bg-blue-600 rounded-t transition-all"
+                          className="w-3 bg-red-500 group-hover:bg-red-600 rounded-t transition-all"
                           title={`${item.emails} Emails at ${item.hour}`}
                         />
                         <div
                           style={{ height: `${(item.otps / 150) * 100}%` }}
-                          className="w-3 bg-indigo-500 group-hover:bg-indigo-600 rounded-t transition-all"
+                          className="w-3 bg-rose-500 group-hover:bg-rose-600 rounded-t transition-all"
                           title={`${item.otps} OTPs at ${item.hour}`}
                         />
                       </div>
@@ -848,7 +848,7 @@ export default function AdminPage() {
                   <div className="space-y-2.5 text-xs">
                     <div className="flex justify-between py-2 border-b border-slate-100">
                       <span className="text-slate-500">Primary Domain</span>
-                      <span className="font-semibold text-blue-600">InlookLive.com</span>
+                      <span className="font-semibold text-red-600">InlookLive.com</span>
                     </div>
                     <div className="flex justify-between py-2 border-b border-slate-100">
                       <span className="text-slate-500">Database Engine</span>
@@ -870,7 +870,7 @@ export default function AdminPage() {
                     <h3 className="font-bold text-sm text-slate-900">Recent Intercepted OTPs</h3>
                     <button
                       onClick={() => setActiveTab("emails")}
-                      className="text-xs text-blue-600 hover:underline font-semibold"
+                      className="text-xs text-red-600 hover:underline font-semibold"
                     >
                       View all &rarr;
                     </button>
@@ -889,7 +889,7 @@ export default function AdminPage() {
                             <div className="text-[10px] text-slate-500 font-mono">{e.mailbox}</div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-sm text-blue-600 bg-white px-3 py-1 rounded-md border border-blue-200 shadow-2xs">
+                            <span className="font-mono font-bold text-sm text-red-600 bg-white px-3 py-1 rounded-md border border-red-200 shadow-2xs">
                               {e.otpCode}
                             </span>
                             <button
@@ -962,7 +962,7 @@ export default function AdminPage() {
                     </div>
                     <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
                       <div className="text-[11px] font-semibold text-slate-500 uppercase">Core Web Vitals</div>
-                      <div className="text-3xl font-extrabold text-blue-600 mt-1">Passed</div>
+                      <div className="text-3xl font-extrabold text-red-600 mt-1">Passed</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">LCP: 0.8s | CLS: 0.01</div>
                     </div>
                     <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
@@ -972,7 +972,7 @@ export default function AdminPage() {
                     </div>
                     <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
                       <div className="text-[11px] font-semibold text-slate-500 uppercase">SSL Security</div>
-                      <div className="text-3xl font-extrabold text-indigo-600 mt-1">TLS 1.3</div>
+                      <div className="text-3xl font-extrabold text-rose-600 mt-1">TLS 1.3</div>
                       <div className="text-[11px] text-slate-500 mt-0.5">HSTS &amp; HTTPS Enforced</div>
                     </div>
                   </div>
@@ -980,12 +980,12 @@ export default function AdminPage() {
                   {/* Google SERP Live Search Simulator */}
                   <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-3">
                     <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                      <Search className="w-4 h-4 text-blue-600" />
+                      <Search className="w-4 h-4 text-red-600" />
                       <span>Google Search Result Snippet (SERP Simulator)</span>
                     </h3>
                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 max-w-2xl font-sans">
                       <div className="flex items-center gap-2 text-xs text-slate-700 mb-1">
-                        <div className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
+                        <div className="w-4 h-4 rounded-full bg-red-600 text-white flex items-center justify-center text-[9px] font-bold">
                           I
                         </div>
                         <span className="font-semibold">InlookLive</span>
@@ -1010,7 +1010,7 @@ export default function AdminPage() {
                   <div className="space-y-3 text-xs">
                     <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
                       <div className="font-bold text-slate-700 mb-1">&lt;title&gt; Tag (58 Characters — Optimal: 50-60)</div>
-                      <code className="text-blue-600 font-mono text-[11px]">InlookLive.com - Outlook Webmail, Private Inboxes &amp; Admin Suite</code>
+                      <code className="text-red-600 font-mono text-[11px]">InlookLive.com - Outlook Webmail, Private Inboxes &amp; Admin Suite</code>
                     </div>
 
                     <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
@@ -1068,7 +1068,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                       <span className="font-bold text-xs text-slate-700">XML Sitemap Structure (sitemap.xml)</span>
                       <span className="text-[11px] text-emerald-600 font-bold">Auto-Generated</span>
                     </div>
-                    <pre className="bg-slate-950 text-blue-400 p-3.5 rounded-lg text-[11px] font-mono select-all">
+                    <pre className="bg-slate-950 text-red-400 p-3.5 rounded-lg text-[11px] font-mono select-all">
                       {`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -1199,7 +1199,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                 </div>
                 <button
                   onClick={() => setIsAddBoxOpen(true)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Mailbox</span>
@@ -1222,7 +1222,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     {users.map((u) => (
                       <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
                         <td className="py-3.5 px-4 font-bold text-slate-900">{u.name}</td>
-                        <td className="py-3.5 px-4 font-mono text-blue-600 font-medium">{u.email}</td>
+                        <td className="py-3.5 px-4 font-mono text-red-600 font-medium">{u.email}</td>
                         <td className="py-3.5 px-4">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1299,7 +1299,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search OTP, mailbox, sender..."
-                    className="w-full h-[36px] pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    className="w-full h-[36px] pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                   />
                 </div>
               </div>
@@ -1328,7 +1328,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                           <td className="py-3 px-4">
                             {email.otpCode ? (
                               <div className="flex items-center gap-2">
-                                <span className="font-mono font-bold text-sm text-blue-600 bg-blue-50 px-3 py-1 rounded-md border border-blue-200 select-all shadow-2xs">
+                                <span className="font-mono font-bold text-sm text-red-600 bg-red-50 px-3 py-1 rounded-md border border-red-200 select-all shadow-2xs">
                                   {email.otpCode}
                                 </span>
                                 <button
@@ -1390,7 +1390,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     <select
                       value={bulkCount}
                       onChange={(e) => setBulkCount(Number(e.target.value))}
-                      className="w-full h-[40px] px-3 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-500"
+                      className="w-full h-[40px] px-3 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-red-500"
                     >
                       <option value={5}>5 Mailboxes</option>
                       <option value={10}>10 Mailboxes</option>
@@ -1409,7 +1409,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                       value={bulkPrefix}
                       onChange={(e) => setBulkPrefix(e.target.value)}
                       placeholder="e.g. client, bot, tester"
-                      className="w-full h-[40px] px-3 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-blue-500 font-mono"
+                      className="w-full h-[40px] px-3 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-red-500 font-mono"
                     />
                   </div>
 
@@ -1431,7 +1431,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                   <button
                     onClick={handleGenerateBulk}
                     disabled={isGeneratingBulk}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold rounded-lg shadow-md transition-all"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-bold rounded-lg shadow-md transition-all"
                   >
                     <Zap className="w-4 h-4" />
                     <span>{isGeneratingBulk ? "Generating..." : `Generate ${bulkCount} Inboxes Now`}</span>
@@ -1454,7 +1454,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                         onClick={handleDownloadTxt}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
                       >
-                        <FileText className="w-3.5 h-3.5 text-blue-400" />
+                        <FileText className="w-3.5 h-3.5 text-red-400" />
                         <span>Export TXT (email:pass)</span>
                       </button>
 
@@ -1482,7 +1482,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                         {bulkGenerated.map((item, idx) => (
                           <tr key={idx} className="hover:bg-slate-50">
                             <td className="py-2 px-3 text-slate-400">{idx + 1}</td>
-                            <td className="py-2 px-3 font-semibold text-blue-600">{item.address}</td>
+                            <td className="py-2 px-3 font-semibold text-red-600">{item.address}</td>
                             <td className="py-2 px-3 text-slate-700">{item.password}</td>
                             <td className="py-2 px-3 text-right text-emerald-600 font-sans font-bold">Active</td>
                           </tr>
@@ -1524,7 +1524,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                       onChange={(e) => setBroadcastActive(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600" />
                   </label>
                 </div>
 
@@ -1541,7 +1541,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                         className={`flex-1 py-2 rounded-lg text-xs font-bold capitalize border transition-all ${
                           broadcastType === t
                             ? t === "info"
-                              ? "bg-blue-50 border-blue-500 text-blue-700"
+                              ? "bg-red-50 border-red-500 text-red-700"
                               : t === "warning"
                               ? "bg-amber-50 border-amber-500 text-amber-700"
                               : "bg-emerald-50 border-emerald-500 text-emerald-700"
@@ -1563,7 +1563,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     onChange={(e) => setBroadcastMessage(e.target.value)}
                     placeholder="Enter message to broadcast to all inboxes..."
                     rows={3}
-                    className="w-full p-3 border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-blue-500 leading-relaxed"
+                    className="w-full p-3 border border-slate-300 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-red-500 leading-relaxed"
                     required
                   />
                 </div>
@@ -1571,7 +1571,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                 <div className="flex justify-end pt-2">
                   <button
                     type="submit"
-                    className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg shadow-md transition-all"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-lg shadow-md transition-all"
                   >
                     <Megaphone className="w-4 h-4" />
                     <span>Publish Global Announcement</span>
@@ -1610,7 +1610,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                           {new Date(log.timestamp).toLocaleString()}
                         </td>
                         <td className="py-3 px-4 font-bold text-slate-800">{log.event}</td>
-                        <td className="py-3 px-4 font-mono text-blue-600">{log.actor}</td>
+                        <td className="py-3 px-4 font-mono text-red-600">{log.actor}</td>
                         <td className="py-3 px-4 text-slate-600">{log.details}</td>
                         <td className="py-3 px-4 font-mono text-slate-400">{log.ip}</td>
                         <td className="py-3 px-4 text-right">
@@ -1647,7 +1647,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-5">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
                       <Globe className="w-5 h-5" />
                     </div>
                     <div>
@@ -1677,21 +1677,21 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
                       <tr>
-                        <td className="py-2.5 px-3.5 font-bold text-blue-600">MX</td>
+                        <td className="py-2.5 px-3.5 font-bold text-red-600">MX</td>
                         <td className="py-2.5 px-3.5">@</td>
                         <td className="py-2.5 px-3.5">mail.inlooklive.com</td>
                         <td className="py-2.5 px-3.5">10</td>
                         <td className="py-2.5 px-3.5 text-right text-emerald-600 font-sans font-bold">OK</td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-3.5 font-bold text-blue-600">TXT</td>
+                        <td className="py-2.5 px-3.5 font-bold text-red-600">TXT</td>
                         <td className="py-2.5 px-3.5">@</td>
                         <td className="py-2.5 px-3.5">v=spf1 include:inlooklive.com ~all</td>
                         <td className="py-2.5 px-3.5">—</td>
                         <td className="py-2.5 px-3.5 text-right text-emerald-600 font-sans font-bold">OK</td>
                       </tr>
                       <tr>
-                        <td className="py-2.5 px-3.5 font-bold text-blue-600">CNAME</td>
+                        <td className="py-2.5 px-3.5 font-bold text-red-600">CNAME</td>
                         <td className="py-2.5 px-3.5">inlook._domainkey</td>
                         <td className="py-2.5 px-3.5">dkim.inlooklive.com</td>
                         <td className="py-2.5 px-3.5">—</td>
@@ -1769,7 +1769,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                 value={newBoxAddress}
                 onChange={(e) => setNewBoxAddress(e.target.value)}
                 placeholder="username@inlooklive.com"
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-red-500"
                 autoFocus
                 required
               />
@@ -1784,7 +1784,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold"
+                  className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg font-semibold"
                 >
                   Create
                 </button>

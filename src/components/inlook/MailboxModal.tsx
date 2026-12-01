@@ -65,7 +65,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-[#edebe9] flex items-center justify-between bg-[#fbfbfb]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#eff6fc] text-[#0078d4] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-full bg-[#fef2f2] text-[#dc2626] flex items-center justify-center font-bold">
               <Mail className="w-4 h-4" />
             </div>
             <div>
@@ -89,7 +89,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
             onClick={() => setActiveTab("switch")}
             className={`py-2.5 px-3 font-semibold text-xs border-b-2 transition-colors ${
               activeTab === "switch"
-                ? "border-[#0078d4] text-[#0078d4]"
+                ? "border-[#dc2626] text-[#dc2626]"
                 : "border-transparent text-[#605e5c] hover:text-[#201f1e]"
             }`}
           >
@@ -99,7 +99,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
             onClick={() => setActiveTab("api")}
             className={`py-2.5 px-3 font-semibold text-xs border-b-2 transition-colors flex items-center gap-1.5 ${
               activeTab === "api"
-                ? "border-[#0078d4] text-[#0078d4]"
+                ? "border-[#dc2626] text-[#dc2626]"
                 : "border-transparent text-[#605e5c] hover:text-[#201f1e]"
             }`}
           >
@@ -113,9 +113,9 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
           {activeTab === "switch" ? (
             <>
               {/* Active Mailbox Capsule */}
-              <div className="p-3 bg-[#eff6fc] border border-[#c7e0f4] rounded-md flex items-center justify-between">
+              <div className="p-3 bg-[#fef2f2] border border-[#fecaca] rounded-md flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] uppercase font-bold text-[#0078d4] tracking-wider">
+                  <div className="text-[10px] uppercase font-bold text-[#dc2626] tracking-wider">
                     Current Active Inbox
                   </div>
                   <div className="font-mono text-sm font-semibold text-[#201f1e] mt-0.5">
@@ -124,7 +124,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                 </div>
                 <button
                   onClick={handleCopyCurrent}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded text-xs font-medium transition-colors shadow-xs"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded text-xs font-medium transition-colors shadow-xs"
                 >
                   {copiedAddress ? (
                     <>
@@ -144,7 +144,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   onClick={onGenerateNew}
-                  className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-[#0078d4]/40 hover:border-[#0078d4] hover:bg-[#f0f8ff] rounded-md transition-all text-[#0078d4] font-semibold text-xs text-center"
+                  className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-[#dc2626]/40 hover:border-[#dc2626] hover:bg-[#fef2f2] rounded-md transition-all text-[#dc2626] font-semibold text-xs text-center"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Generate Random Inbox</span>
@@ -156,7 +156,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                     value={customInput}
                     onChange={(e) => setCustomInput(e.target.value)}
                     placeholder="custom@inlooklive.com"
-                    className="flex-1 px-3 py-2 border border-[#edebe9] rounded-md focus:outline-none focus:border-[#0078d4] text-xs"
+                    className="flex-1 px-3 py-2 border border-[#edebe9] rounded-md focus:outline-none focus:border-[#dc2626] text-xs"
                   />
                   <button
                     type="submit"
@@ -184,12 +184,12 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                         }}
                         className={`flex items-center justify-between p-2.5 rounded border transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-[#edebe9] border-[#0078d4] font-semibold text-[#0078d4]"
+                            ? "bg-[#edebe9] border-[#dc2626] font-semibold text-[#dc2626]"
                             : "bg-white hover:bg-[#f3f2f1] border-[#edebe9] text-[#201f1e]"
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <Globe className="w-3.5 h-3.5 text-[#0078d4]" />
+                          <Globe className="w-3.5 h-3.5 text-[#dc2626]" />
                           <span className="font-mono text-xs">{box.address}</span>
                           {box.isLinked ? (
                             <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
@@ -211,9 +211,9 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                           ) : null}
                         </div>
                         {isSelected ? (
-                          <span className="text-[11px] text-[#0078d4] font-bold">Active</span>
+                          <span className="text-[11px] text-[#dc2626] font-bold">Active</span>
                         ) : (
-                          <span className="text-[11px] text-[#605e5c] hover:text-[#0078d4]">
+                          <span className="text-[11px] text-[#605e5c] hover:text-[#dc2626]">
                             Switch &rarr;
                           </span>
                         )}

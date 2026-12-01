@@ -420,9 +420,9 @@ export default function InlookWebmailApp() {
           bodyText: `Your single-use verification code is ${pick.code}. It will expire in 10 minutes.`,
           bodyHtml: `
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background: #ffffff;">
-              <h2 style="color: #0078d4; margin-bottom: 12px;">${pick.name}</h2>
+              <h2 style="color: #dc2626; margin-bottom: 12px;">${pick.name}</h2>
               <p style="font-size: 15px; color: #201f1e;">Here is your verification code to access your account:</p>
-              <div style="margin: 20px 0; padding: 16px; background-color: #f3f2f1; border-left: 4px solid #0078d4; font-family: monospace; font-size: 28px; font-weight: bold; color: #0078d4;">
+              <div style="margin: 20px 0; padding: 16px; background-color: #f3f2f1; border-left: 4px solid #dc2626; font-family: monospace; font-size: 28px; font-weight: bold; color: #dc2626;">
                 ${pick.code}
               </div>
               <p style="font-size: 13px; color: #605e5c;">Received via InlookLive.com platform.</p>
@@ -465,8 +465,8 @@ export default function InlookWebmailApp() {
 
   if (isAuthChecking || !currentUser) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#f8fafc] text-slate-700 select-none">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/20 animate-pulse mb-3">
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#ffffff] text-slate-700 select-none">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-red-500/20 animate-pulse mb-3">
           <Mail className="w-6 h-6" />
         </div>
         <div className="text-xs font-semibold text-slate-500">
@@ -522,7 +522,7 @@ export default function InlookWebmailApp() {
               ? "bg-amber-50 text-amber-900 border-amber-200"
               : broadcast.type === "success"
               ? "bg-emerald-50 text-emerald-900 border-emerald-200"
-              : "bg-blue-50 text-blue-900 border-blue-200"
+              : "bg-red-50 text-red-900 border-red-200"
           }`}
         >
           <div className="flex items-center gap-2">
@@ -546,7 +546,7 @@ export default function InlookWebmailApp() {
         <button
           onClick={() => setMobileTab("sidebar")}
           className={`px-3 py-1 rounded font-semibold transition-colors cursor-pointer ${
-            mobileTab === "sidebar" ? "bg-blue-600 text-white shadow-xs" : "bg-white text-slate-700"
+            mobileTab === "sidebar" ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700"
           }`}
         >
           Folders
@@ -554,7 +554,7 @@ export default function InlookWebmailApp() {
         <button
           onClick={() => setMobileTab("list")}
           className={`px-3 py-1 rounded font-semibold transition-colors cursor-pointer ${
-            mobileTab === "list" ? "bg-blue-600 text-white shadow-xs" : "bg-white text-slate-700"
+            mobileTab === "list" ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700"
           }`}
         >
           Inbox ({filteredEmails.length})
@@ -562,7 +562,7 @@ export default function InlookWebmailApp() {
         <button
           onClick={() => setMobileTab("reading")}
           className={`px-3 py-1 rounded font-semibold transition-colors cursor-pointer ${
-            mobileTab === "reading" ? "bg-blue-600 text-white shadow-xs" : "bg-white text-slate-700"
+            mobileTab === "reading" ? "bg-red-600 text-white shadow-xs" : "bg-white text-slate-700"
           }`}
         >
           Message
@@ -634,7 +634,7 @@ export default function InlookWebmailApp() {
 
       {toastMessage && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#201f1e] text-white px-4 py-2.5 rounded-lg shadow-xl text-xs flex items-center gap-2 z-50 animate-bounce">
-          <span className="w-2 h-2 rounded-full bg-[#0078d4]" />
+          <span className="w-2 h-2 rounded-full bg-[#dc2626]" />
           <span>{toastMessage}</span>
         </div>
       )}

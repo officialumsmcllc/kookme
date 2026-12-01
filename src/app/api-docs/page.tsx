@@ -26,28 +26,28 @@ export const metadata = {
 
 export default function ApiDocsPage() {
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans flex flex-col justify-between">
+    <div className="min-h-screen bg-[#ffffff] text-slate-800 font-sans flex flex-col justify-between">
       {/* Top Header */}
       <header className="h-[60px] bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center text-white font-bold shadow-md shadow-red-500/20">
             <Mail className="w-4 h-4" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
               <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
-              <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
+              <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">Developer API</span>
           </div>
         </Link>
 
         <div className="flex items-center gap-4 text-xs font-semibold">
-          <Link href="/" className="text-slate-600 hover:text-blue-600 flex items-center gap-1">
+          <Link href="/" className="text-slate-600 hover:text-red-600 flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </Link>
-          <Link href="/mail" className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-xs">
+          <Link href="/mail" className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors shadow-xs">
             Open Webmail
           </Link>
         </div>
@@ -56,7 +56,7 @@ export default function ApiDocsPage() {
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-6 py-12 flex-1 w-full space-y-10">
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold border border-blue-200">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-red-50 text-red-700 rounded-full text-xs font-semibold border border-red-200">
             <Code className="w-3.5 h-3.5" />
             <span>Developer REST API v2.0</span>
           </div>
@@ -72,7 +72,7 @@ export default function ApiDocsPage() {
         <div className="p-4 bg-slate-900 text-white rounded-xl border border-slate-800 font-mono text-xs flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-slate-400">Base URL:</span>
-            <span className="text-blue-400 font-bold">https://inlooklive.com/api</span>
+            <span className="text-red-400 font-bold">https://inlooklive.com/api</span>
           </div>
           <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">JSON / HTTPS</span>
         </div>
@@ -102,7 +102,7 @@ export default function ApiDocsPage() {
           {/* Endpoint 2: Intercept OTP Code */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-3">
-              <span className="px-2.5 py-1 bg-blue-100 text-blue-800 font-mono font-bold text-xs rounded">GET</span>
+              <span className="px-2.5 py-1 bg-red-100 text-red-800 font-mono font-bold text-xs rounded">GET</span>
               <code className="text-sm font-bold text-slate-900">/api/otp?mailbox=&#123;address&#125;</code>
               <span className="text-xs text-slate-500 ml-auto hidden sm:inline">Sub-100ms OTP Poller</span>
             </div>
@@ -129,7 +129,7 @@ export default function ApiDocsPage() {
           {/* Endpoint 3: List Mailbox Emails */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-3">
-              <span className="px-2.5 py-1 bg-blue-100 text-blue-800 font-mono font-bold text-xs rounded">GET</span>
+              <span className="px-2.5 py-1 bg-red-100 text-red-800 font-mono font-bold text-xs rounded">GET</span>
               <code className="text-sm font-bold text-slate-900">/api/emails?mailbox=&#123;address&#125;</code>
               <span className="text-xs text-slate-500 ml-auto hidden sm:inline">Fetch full messages</span>
             </div>
@@ -139,7 +139,7 @@ export default function ApiDocsPage() {
 
             <div className="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto">
               <div className="text-slate-500 mb-2"># Python Automation Snippet</div>
-              <pre className="text-blue-300">
+              <pre className="text-red-300">
 {`import requests, time
 
 MAILBOX = "mybot@inlooklive.com"
@@ -164,12 +164,12 @@ for _ in range(15):
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-6 px-6 text-center text-xs text-slate-500">
         <div className="flex flex-wrap justify-center gap-6 mb-3">
-          <Link href="/" className="hover:text-blue-600">Home</Link>
-          <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-blue-600">Terms of Service</Link>
-          <Link href="/security" className="hover:text-blue-600">Security Specs</Link>
-          <Link href="/api-docs" className="text-blue-600 font-semibold">API Documentation</Link>
-          <Link href="/status" className="hover:text-blue-600">System Status</Link>
+          <Link href="/" className="hover:text-red-600">Home</Link>
+          <Link href="/privacy" className="hover:text-red-600">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-red-600">Terms of Service</Link>
+          <Link href="/security" className="hover:text-red-600">Security Specs</Link>
+          <Link href="/api-docs" className="text-red-600 font-semibold">API Documentation</Link>
+          <Link href="/status" className="hover:text-red-600">System Status</Link>
         </div>
         <div>
           &copy; 2026 InlookLive.com &bull; Enterprise Developer API

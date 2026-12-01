@@ -65,21 +65,21 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
   return (
     <div className="fixed bottom-0 right-8 w-[580px] max-w-[calc(100vw-32px)] bg-white rounded-t-lg shadow-2xl border border-[#edebe9] z-50 flex flex-col overflow-hidden text-xs">
       {/* Header Bar */}
-      <div className="h-[40px] bg-[#0078d4] text-white flex items-center justify-between px-3 select-none">
+      <div className="h-[40px] bg-[#dc2626] text-white flex items-center justify-between px-3 select-none">
         <span className="font-semibold text-xs truncate">
           {subject ? subject : "New message"}
         </span>
         <div className="flex items-center space-x-1">
           <button
             onClick={() => setMinimized(!minimized)}
-            className="p-1 hover:bg-[#106ebe] rounded transition-colors"
+            className="p-1 hover:bg-[#b91c1c] rounded transition-colors"
             title="Minimize"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-[#106ebe] rounded transition-colors"
+            className="p-1 hover:bg-[#b91c1c] rounded transition-colors"
             title="Close"
           >
             <X className="w-3.5 h-3.5" />
@@ -135,7 +135,7 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             <div className="flex items-center space-x-1">
               <button
                 type="submit"
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold rounded text-xs transition-colors shadow-xs"
+                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold rounded text-xs transition-colors shadow-xs"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Send</span>

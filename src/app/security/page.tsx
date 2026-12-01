@@ -29,12 +29,12 @@ export const metadata = {
 export default function SecurityPage() {
   const securityPillars = [
     {
-      icon: <Lock className="w-5 h-5 text-blue-600" />,
+      icon: <Lock className="w-5 h-5 text-red-600" />,
       title: "TLS 1.3 In-Transit Encryption",
       desc: "Every interaction across webmail, REST endpoints, and MX ingestion utilizes TLS 1.3 ciphers with HTTP Strict Transport Security (HSTS) preloaded.",
     },
     {
-      icon: <Cpu className="w-5 h-5 text-indigo-600" />,
+      icon: <Cpu className="w-5 h-5 text-rose-600" />,
       title: "Sentinel Sub-100ms OTP Engine",
       desc: "Proprietary algorithmic regex engine that intercepts 4-to-8 digit verification tokens directly on receipt without sending raw data to external AI models.",
     },
@@ -51,28 +51,28 @@ export default function SecurityPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans flex flex-col justify-between">
+    <div className="min-h-screen bg-[#ffffff] text-slate-800 font-sans flex flex-col justify-between">
       {/* Top Header */}
       <header className="h-[60px] bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center text-white font-bold shadow-md shadow-red-500/20">
             <Mail className="w-4 h-4" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
               <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
-              <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
+              <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">Sentinel Security</span>
           </div>
         </Link>
 
         <div className="flex items-center gap-4 text-xs font-semibold">
-          <Link href="/" className="text-slate-600 hover:text-blue-600 flex items-center gap-1">
+          <Link href="/" className="text-slate-600 hover:text-red-600 flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </Link>
-          <Link href="/mail" className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-xs">
+          <Link href="/mail" className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors shadow-xs">
             Open Webmail
           </Link>
         </div>
@@ -111,7 +111,7 @@ export default function SecurityPage() {
         <div className="bg-slate-900 text-white p-8 rounded-2xl border border-slate-800 shadow-xl space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-blue-400 font-bold">Architecture Protocol</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-red-400 font-bold">Architecture Protocol</span>
               <h2 className="text-lg font-bold text-white">How Inlook Sentinel Ingestion Works</h2>
             </div>
             <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-700/50">
@@ -122,13 +122,13 @@ export default function SecurityPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
             <div className="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 space-y-2">
-              <div className="text-blue-400 font-bold">1. MX Ingestion</div>
+              <div className="text-red-400 font-bold">1. MX Ingestion</div>
               <p className="text-slate-300 text-[11px] leading-relaxed">
                 Inbound mail lands on <code className="text-white">mail.inlooklive.com</code> via TLS-enforced port 25 relay.
               </p>
             </div>
             <div className="p-4 bg-slate-800/80 rounded-xl border border-slate-700/80 space-y-2">
-              <div className="text-indigo-400 font-bold">2. Local OTP Extract</div>
+              <div className="text-rose-400 font-bold">2. Local OTP Extract</div>
               <p className="text-slate-300 text-[11px] leading-relaxed">
                 Sub-100ms algorithmic parser isolates security tokens without executing untrusted external scripts.
               </p>
@@ -169,12 +169,12 @@ export default function SecurityPage() {
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-6 px-6 text-center text-xs text-slate-500">
         <div className="flex flex-wrap justify-center gap-6 mb-3">
-          <Link href="/" className="hover:text-blue-600">Home</Link>
-          <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-blue-600">Terms of Service</Link>
-          <Link href="/security" className="text-blue-600 font-semibold">Security Specs</Link>
-          <Link href="/api-docs" className="hover:text-blue-600">API Documentation</Link>
-          <Link href="/status" className="hover:text-blue-600">System Status</Link>
+          <Link href="/" className="hover:text-red-600">Home</Link>
+          <Link href="/privacy" className="hover:text-red-600">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-red-600">Terms of Service</Link>
+          <Link href="/security" className="text-red-600 font-semibold">Security Specs</Link>
+          <Link href="/api-docs" className="hover:text-red-600">API Documentation</Link>
+          <Link href="/status" className="hover:text-red-600">System Status</Link>
         </div>
         <div>
           &copy; 2026 InlookLive.com &bull; Security &amp; Compliance

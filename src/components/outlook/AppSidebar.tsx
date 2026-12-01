@@ -59,7 +59,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         {/* New Mail Button */}
         <button
           onClick={onCompose}
-          className="w-full h-[38px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-xs rounded-lg flex items-center justify-center gap-2 shadow-xs transition-all mb-3.5"
+          className="w-full h-[38px] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold text-xs rounded-lg flex items-center justify-center gap-2 shadow-xs transition-all mb-3.5"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>New mail</span>
@@ -67,13 +67,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
         {/* Section: Connected Outlook Accounts */}
         {linkedAccounts.length > 0 && (
-          <div className="mb-3.5 p-2 bg-[#f0f9ff] border border-[#bae6fd] rounded-lg">
-            <div className="flex items-center justify-between text-[10px] font-bold text-[#0369a1] mb-1.5 uppercase tracking-wider">
+          <div className="mb-3.5 p-2 bg-[#fef2f2] border border-[#fecaca] rounded-lg">
+            <div className="flex items-center justify-between text-[10px] font-bold text-[#991b1b] mb-1.5 uppercase tracking-wider">
               <span className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${activeCount > 0 ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
                 Outlook Sync
               </span>
-              <span className="text-[9px] bg-sky-200/70 text-sky-900 px-1.5 py-0.2 rounded-full font-mono">
+              <span className="text-[9px] bg-red-200/70 text-red-900 px-1.5 py-0.2 rounded-full font-mono">
                 {activeCount}/{linkedAccounts.length}
               </span>
             </div>
@@ -86,8 +86,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     onClick={() => onSelectMailbox?.(box.address)}
                     className={`w-full text-left px-2 py-1.5 rounded text-xs flex items-center justify-between transition-colors cursor-pointer ${
                       isCurrent
-                        ? "bg-[#0284c7] text-white font-semibold shadow-xs"
-                        : "text-[#0f172a] hover:bg-sky-100/70"
+                        ? "bg-[#dc2626] text-white font-semibold shadow-xs"
+                        : "text-[#0f172a] hover:bg-red-100/70"
                     }`}
                     title={box.lastError || `Outlook: ${box.address} (${box.isLinked ? "Connected" : "Token Required"})`}
                   >
@@ -128,7 +128,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("inbox")}
                   className={`w-full flex items-center justify-between px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "inbox"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -137,7 +137,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     <span>Inbox</span>
                   </div>
                   {unreadCount > 0 && (
-                    <span className="bg-[#0078d4] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                    <span className="bg-[#dc2626] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
                       {unreadCount}
                     </span>
                   )}
@@ -147,7 +147,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("sent")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "sent"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -159,7 +159,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("trash")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "trash"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -190,7 +190,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("inbox")}
                   className={`w-full flex items-center justify-between px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "inbox"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -199,7 +199,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                     <span>Inbox</span>
                   </div>
                   {unreadCount > 0 && (
-                    <span className="text-[#0078d4] text-[11px] font-bold">
+                    <span className="text-[#dc2626] text-[11px] font-bold">
                       {unreadCount}
                     </span>
                   )}
@@ -209,7 +209,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("junk")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "junk"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -221,7 +221,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("drafts")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "drafts"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -233,7 +233,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("sent")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "sent"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -245,7 +245,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("trash")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "trash"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -257,7 +257,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("archive")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "archive"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -269,7 +269,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   onClick={() => onSelectFolder("flagged")}
                   className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded text-xs transition-colors ${
                     currentFolder === "flagged"
-                      ? "bg-[#eff6fc] text-[#0078d4] font-semibold"
+                      ? "bg-[#fef2f2] text-[#dc2626] font-semibold"
                       : "text-[#201f1e] hover:bg-[#f3f2f1]"
                   }`}
                 >
@@ -285,10 +285,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         <div className="pt-3 border-t border-[#edebe9] text-[11px] text-[#605e5c] space-y-1 px-1">
           <div className="flex justify-between items-center text-[10px]">
             <span>Storage (Unlimited)</span>
-            <span className="font-semibold text-[#0078d4]">Active</span>
+            <span className="font-semibold text-[#dc2626]">Active</span>
           </div>
           <div className="w-full bg-[#f3f2f1] h-1.5 rounded-full overflow-hidden">
-            <div className="bg-[#0078d4] h-full w-[12%]" />
+            <div className="bg-[#dc2626] h-full w-[12%]" />
           </div>
           <div className="text-[10px] text-[#a19f9d] pt-1">
             InlookLive &bull; Enterprise Webmail

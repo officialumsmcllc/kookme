@@ -77,7 +77,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
             onClick={() => onCategoryChange("focused")}
             className={`h-[41px] flex items-center font-semibold transition-colors cursor-pointer ${
               activeCategory === "focused"
-                ? "text-[#0078d4] border-b-2 border-[#0078d4]"
+                ? "text-[#dc2626] border-b-2 border-[#dc2626]"
                 : "text-[#605e5c] hover:text-[#201f1e]"
             }`}
           >
@@ -87,7 +87,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
             onClick={() => onCategoryChange("other")}
             className={`h-[41px] flex items-center font-semibold transition-colors cursor-pointer ${
               activeCategory === "other"
-                ? "text-[#0078d4] border-b-2 border-[#0078d4]"
+                ? "text-[#dc2626] border-b-2 border-[#dc2626]"
                 : "text-[#605e5c] hover:text-[#201f1e]"
             }`}
           >
@@ -101,7 +101,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
             onClick={() => setFilterDropdownOpen(!filterDropdownOpen)}
             className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
               filterUnreadOnly
-                ? "bg-[#eff6fc] text-[#0078d4] font-medium"
+                ? "bg-[#fef2f2] text-[#dc2626] font-medium"
                 : "text-[#605e5c] hover:bg-[#f3f2f1]"
             }`}
             title="Filter messages"
@@ -118,7 +118,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
                   setFilterDropdownOpen(false);
                 }}
                 className={`w-full text-left px-3 py-1.5 hover:bg-[#f3f2f1] flex items-center justify-between ${
-                  !filterUnreadOnly ? "font-semibold text-[#0078d4]" : "text-[#201f1e]"
+                  !filterUnreadOnly ? "font-semibold text-[#dc2626]" : "text-[#201f1e]"
                 }`}
               >
                 <span>All mail</span>
@@ -130,7 +130,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
                   setFilterDropdownOpen(false);
                 }}
                 className={`w-full text-left px-3 py-1.5 hover:bg-[#f3f2f1] flex items-center justify-between ${
-                  filterUnreadOnly ? "font-semibold text-[#0078d4]" : "text-[#201f1e]"
+                  filterUnreadOnly ? "font-semibold text-[#dc2626]" : "text-[#201f1e]"
                 }`}
               >
                 <span>Unread only</span>
@@ -163,9 +163,9 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
                 onClick={() => onSelectEmail(email)}
                 className={`group relative p-3 cursor-pointer transition-colors border-l-[3px] ${
                   isSelected
-                    ? "bg-[#edebe9] border-l-[#0078d4]"
+                    ? "bg-[#edebe9] border-l-[#dc2626]"
                     : email.unread
-                    ? "bg-white hover:bg-[#f9f9f9] border-l-[#0078d4]"
+                    ? "bg-white hover:bg-[#f9f9f9] border-l-[#dc2626]"
                     : "bg-white hover:bg-[#f3f2f1] border-l-transparent"
                 }`}
               >
@@ -174,10 +174,10 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
                   <div className="flex items-center gap-1.5 min-w-0 pr-2">
                     {/* Unread Blue Dot */}
                     {email.unread && (
-                      <span className="w-2 h-2 rounded-full bg-[#0078d4] shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[#dc2626] shrink-0" />
                     )}
                     {email.pinned && (
-                      <Pin className="w-3 h-3 text-[#0078d4] fill-[#0078d4] shrink-0" />
+                      <Pin className="w-3 h-3 text-[#dc2626] fill-[#dc2626] shrink-0" />
                     )}
                     <span
                       className={`text-xs truncate ${
@@ -192,7 +192,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
 
                   <span
                     className={`text-[11px] shrink-0 ${
-                      email.unread ? "font-bold text-[#0078d4]" : "text-[#605e5c]"
+                      email.unread ? "font-bold text-[#dc2626]" : "text-[#605e5c]"
                     }`}
                   >
                     {formatEmailDate(email.date)}
@@ -216,7 +216,7 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
                 {/* Badges: OTP or Security */}
                 <div className="flex items-center gap-1.5">
                   {email.otpCode && (
-                    <span className="inline-flex items-center gap-1 bg-[#eff6fc] text-[#0078d4] text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#0078d4]/20">
+                    <span className="inline-flex items-center gap-1 bg-[#fef2f2] text-[#dc2626] text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#dc2626]/20">
                       <KeyRound className="w-3 h-3" />
                       <span>OTP: {email.otpCode}</span>
                     </span>
@@ -233,19 +233,19 @@ export const MailListPane: React.FC<MailListPaneProps> = ({
                 <div className="absolute right-2 top-3 hidden group-hover:flex items-center gap-1 bg-white/90 backdrop-blur-xs px-1 py-0.5 rounded shadow-xs border border-[#edebe9]">
                   <button
                     onClick={(e) => onTogglePin(email.id, e)}
-                    className="p-1 hover:bg-[#edebe9] text-[#605e5c] hover:text-[#0078d4] rounded"
+                    className="p-1 hover:bg-[#edebe9] text-[#605e5c] hover:text-[#dc2626] rounded"
                     title={email.pinned ? "Unpin message" : "Pin to top"}
                   >
                     <Pin
                       className={`w-3.5 h-3.5 ${
-                        email.pinned ? "fill-[#0078d4] text-[#0078d4]" : ""
+                        email.pinned ? "fill-[#dc2626] text-[#dc2626]" : ""
                       }`}
                     />
                   </button>
 
                   <button
                     onClick={(e) => onToggleRead(email.id, email.unread, e)}
-                    className="p-1 hover:bg-[#edebe9] text-[#605e5c] hover:text-[#0078d4] rounded"
+                    className="p-1 hover:bg-[#edebe9] text-[#605e5c] hover:text-[#dc2626] rounded"
                     title={email.unread ? "Mark as read" : "Mark as unread"}
                   >
                     {email.unread ? (

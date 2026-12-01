@@ -12,21 +12,19 @@ import { useRouter } from "next/navigation";
 import {
   Mail,
   Lock,
-  User,
   ArrowRight,
-  ArrowLeft,
   Eye,
   EyeOff,
   Sparkles,
+  Shuffle,
+  Zap,
   ShieldCheck,
 } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
-  const [step, setStep] = useState<1 | 2>(1);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -42,38 +40,29 @@ export default function SignupPage() {
     }
   }, [router]);
 
-  const fullEmail = username.includes("@")
-    ? username.toLowerCase().trim()
-    : `${username.toLowerCase().trim()}@inlooklive.com`;
-
-  const handleStep1 = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage("");
-    if (!username.trim()) {
-      setErrorMessage("Please enter an address for your InlookLive inbox.");
-      return;
+  const generateRandomHandle = () => {
+    const prefixes = ["mail", "inbox", "user", "live", "box", "pro"];
+    const pick = prefixes[Math.floor(Math.random() * prefixes.length)];
+    const num = Math.floor(1000 + Math.random() * 9000);
+    setUsername(`${pick}${num}`);
+    if (!password) {
+      setPassword(`pass${Math.floor(100000 + Math.random() * 900000)}`);
     }
-    setStep(2);
+    setErrorMessage("");
   };
 
-  const handleFinalSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const createAccount = async (targetEmail: string, targetPass: string) => {
     setErrorMessage("");
-    if (password.length < 6) {
-      setErrorMessage("Password must have at least 6 characters.");
-      return;
-    }
     setIsLoading(true);
-
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "signup",
-          email: fullEmail,
-          password,
-          name: name.trim() || username,
+          email: targetEmail,
+          password: targetPass,
+          name: targetEmail.split("@")[0],
         }),
       });
 
@@ -92,130 +81,141 @@ export default function SignupPage() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = username.trim().toLowerCase();
+    if (!cleaned) {
+      setErrorMessage("Please enter a username for your @inlooklive.com inbox.");
+      return;
+    }
+    if (password.length < 4) {
+      setErrorMessage("Password must be at least 4 characters.");
+      return;
+    }
+    const fullEmail = cleaned.includes("@") ? cleaned : `${cleaned}@inlooklive.com`;
+    await createAccount(fullEmail, password);
+  };
+
+  const handleInstantOneClick = async () => {
+    const randUser = `user${Math.floor(100000 + Math.random() * 900000)}@inlooklive.com`;
+    const randPass = `il${Math.floor(100000 + Math.random() * 900000)}`;
+    await createAccount(randUser, randPass);
+  };
+
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] flex flex-col justify-between items-center py-10 px-4 font-sans text-slate-800 select-none">
+    <div className="min-h-screen w-full bg-gradient-to-br from-white via-red-50/40 to-white flex flex-col justify-between items-center py-10 px-4 font-sans text-slate-900 select-none">
       <div className="w-full flex justify-center flex-1 items-center">
-        <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-          {/* Brand Header Banner */}
-          <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 p-6 text-white text-center">
-            <div className="flex justify-center mb-2">
-              <div className="w-12 h-12 rounded-xl bg-white text-blue-600 flex items-center justify-center shadow-lg font-bold">
-                <Sparkles className="w-6 h-6 text-blue-600" />
+        <div className="w-full max-w-[420px] bg-white rounded-2xl shadow-xl shadow-red-900/5 border border-red-100 overflow-hidden">
+          {/* Brand Header Banner (Red & White) */}
+          <div className="bg-gradient-to-r from-red-600 via-red-600 to-rose-600 px-6 py-5 text-white text-center relative overflow-hidden">
+            <div className="absolute -right-8 -top-8 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
+            <div className="flex justify-center mb-2.5">
+              <div className="w-11 h-11 rounded-xl bg-white text-red-600 flex items-center justify-center shadow-lg font-bold">
+                <Mail className="w-5 h-5 text-red-600" />
               </div>
             </div>
-
-            <h1 className="text-xl font-bold tracking-tight text-white">Create InlookLive Account</h1>
-            <p className="text-xs text-blue-100 mt-0.5">
-              Instant private webmail on @inlooklive.com
+            <h1 className="text-lg font-extrabold tracking-tight text-white">
+              Create InlookLive Inbox
+            </h1>
+            <p className="text-[11px] text-red-100 mt-0.5">
+              Fast 1-step signup &bull; Instant @inlooklive.com webmail
             </p>
           </div>
 
-          <div className="p-7">
+          <div className="p-6 space-y-4">
             {errorMessage && (
-              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs">
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs font-medium">
                 {errorMessage}
               </div>
             )}
 
-            {step === 1 ? (
-              <form onSubmit={handleStep1} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Choose Mailbox Address
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-slate-800">
+                    Mailbox Username
                   </label>
-                  <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="yourname"
-                      className="flex-1 h-[40px] px-3 text-xs outline-none bg-transparent"
-                      autoFocus
-                      required
-                    />
-                    <span className="px-3 bg-slate-100 text-xs font-semibold text-blue-600 border-l border-slate-200">
-                      @inlooklive.com
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full h-[42px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2"
-                >
-                  <span>Continue</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleFinalSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 p-2.5 bg-blue-50 rounded-lg text-blue-700 text-xs mb-2">
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
-                    className="p-1 hover:bg-blue-100 rounded"
-                    title="Change address"
+                    onClick={generateRandomHandle}
+                    className="text-[11px] font-semibold text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <Shuffle className="w-3 h-3" />
+                    <span>Auto-fill</span>
                   </button>
-                  <span className="font-mono font-semibold truncate">{fullEmail}</span>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Your Name (Display Name)
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. John Doe"
-                      className="w-full h-[40px] pl-9 pr-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                      autoFocus
-                    />
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  </div>
+                <div className="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-500/15 transition-all">
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="yourname"
+                    className="flex-1 h-[42px] px-3.5 text-xs outline-none bg-transparent font-medium text-slate-900"
+                    autoFocus
+                    required
+                  />
+                  <span className="px-3 h-[42px] flex items-center bg-red-50 text-xs font-bold text-red-600 border-l border-red-100 font-mono">
+                    @inlooklive.com
+                  </span>
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Set Account Password
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 6 characters"
-                      className="w-full h-[40px] pl-9 pr-10 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                      required
-                    />
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password (min 4 chars)"
+                    className="w-full h-[42px] pl-9 pr-10 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 transition-all"
+                    required
+                  />
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-600 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full h-[42px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2"
-                >
-                  <span>{isLoading ? "Creating Inbox..." : "Complete & Open Webmail"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-            )}
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full h-[44px] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold rounded-xl text-xs transition-all shadow-lg shadow-red-600/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>{isLoading ? "Creating Inbox..." : "Create Account & Open Inbox"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500">Already registered?</span>
-              <Link href="/login" className="text-blue-600 hover:underline font-semibold">
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-slate-100" />
+              <span className="flex-shrink mx-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                or
+              </span>
+              <div className="flex-grow border-t border-slate-100" />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleInstantOneClick}
+              disabled={isLoading}
+              className="w-full h-[40px] bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <Zap className="w-3.5 h-3.5 text-red-600" />
+              <span>1-Click Instant Random Inbox</span>
+            </button>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span className="text-slate-500">Already have an account?</span>
+              <Link href="/login" className="text-red-600 hover:text-red-700 hover:underline font-bold">
                 Sign in &rarr;
               </Link>
             </div>
@@ -224,9 +224,13 @@ export default function SignupPage() {
       </div>
 
       <footer className="w-full max-w-[800px] flex flex-wrap items-center justify-between text-[11px] text-slate-500 px-4 mt-6">
-        <div>
-          InlookLive Platform &bull; &copy; 2026 InlookLive.com
+        <div className="flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-red-600" />
+          <span>InlookLive Platform &bull; &copy; 2026 InlookLive.com</span>
         </div>
+        <Link href="/" className="hover:text-red-600 font-medium">
+          Back to Home
+        </Link>
       </footer>
     </div>
   );

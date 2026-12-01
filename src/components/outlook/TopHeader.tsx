@@ -71,13 +71,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   };
 
   return (
-    <header className="h-[48px] bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white flex items-center justify-between px-3 select-none z-30 shadow-md">
+    <header className="h-[48px] bg-gradient-to-r from-red-600 via-red-700 to-rose-700 text-white flex items-center justify-between px-3 select-none z-30 shadow-md">
       {/* Left: App Brand & Custom Emblem */}
       <div className="flex items-center gap-3">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 cursor-pointer">
-          <div className="w-7 h-7 bg-white rounded-lg flex items-center justify-center text-blue-600 font-bold text-xs shadow-md">
-            <Mail className="w-4 h-4 text-blue-600" />
+          <div className="w-7 h-7 bg-white rounded-lg flex items-center justify-center text-red-600 font-bold text-xs shadow-md">
+            <Mail className="w-4 h-4 text-red-600" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
@@ -166,7 +166,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Microsoft Hotmail & Outlook Fast Connector */}
         <button
           onClick={onOpenHotmailModal}
-          className="flex items-center gap-1.5 px-3 py-1 bg-blue-500 hover:bg-blue-400 text-white font-semibold text-xs rounded transition-all shadow-xs cursor-pointer border border-blue-300/40"
+          className="flex items-center gap-1.5 px-3 py-1 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs rounded-lg transition-all shadow-xs cursor-pointer border border-white/30"
           title="Connect External Hotmail / Outlook to receive OTPs in 1 second"
         >
           <Mail className="w-3.5 h-3.5 text-white" />
@@ -176,7 +176,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Manual Refresh */}
         <button
           onClick={onRefresh}
-          className="p-2 hover:bg-[#106ebe] rounded transition-colors text-white"
+          className="p-2 hover:bg-[#b91c1c] rounded transition-colors text-white"
           title="Refresh Inbox"
         >
           <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-white" : ""}`} />
@@ -185,7 +185,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Sound Alert Toggle */}
         <button
           onClick={onToggleSound}
-          className="p-2 hover:bg-[#106ebe] rounded transition-colors text-white"
+          className="p-2 hover:bg-[#b91c1c] rounded transition-colors text-white"
           title={soundEnabled ? "Notification sound enabled" : "Notification sound muted"}
         >
           {soundEnabled ? (
@@ -199,7 +199,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <div className="relative">
           <div
             onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            className="ml-1 w-8 h-8 rounded-full bg-[#106ebe] border-2 border-white/60 flex items-center justify-center text-xs font-bold cursor-pointer hover:border-white transition-all shadow-xs"
+            className="ml-1 w-8 h-8 rounded-full bg-[#b91c1c] border-2 border-white/60 flex items-center justify-center text-xs font-bold cursor-pointer hover:border-white transition-all shadow-xs"
             title={currentUser?.name || "Inlook User"}
           >
             <span>{currentUser?.name ? currentUser.name.slice(0, 2).toUpperCase() : "UM"}</span>
@@ -225,7 +225,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   }}
                   className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e] cursor-pointer"
                 >
-                  <Server className="w-4 h-4 text-blue-600" />
+                  <Server className="w-4 h-4 text-red-600" />
                   <span>IMAP &amp; SMTP Settings</span>
                 </button>
                 <button
@@ -236,7 +236,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   }}
                   className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e] cursor-pointer"
                 >
-                  <Mail className="w-4 h-4 text-blue-600" />
+                  <Mail className="w-4 h-4 text-red-600" />
                   <span>Connect Hotmail &amp; Outlook</span>
                 </button>
                 <Link

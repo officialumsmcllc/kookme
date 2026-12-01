@@ -87,10 +87,10 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#ffffff] text-slate-800 font-sans flex flex-col justify-between selection:bg-red-600 selection:text-white">
       {/* 1. Logged-in User Smart Notification Banner */}
       {currentUser && (
-        <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white text-xs px-4 py-2 flex items-center justify-between z-40 shadow-xs">
+        <div className="bg-gradient-to-r from-red-700 via-rose-700 to-red-800 text-white text-xs px-4 py-2 flex items-center justify-between z-40 shadow-xs">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>
@@ -111,13 +111,13 @@ export default function LandingPage() {
       <header className="h-[64px] bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 sm:px-10 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/25 border border-blue-400/30">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center text-white font-bold shadow-md shadow-red-500/25 border border-red-400/30">
             <Mail className="w-5 h-5 text-white" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
               <span className="font-extrabold text-lg tracking-tight text-slate-900">InlookLive</span>
-              <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-bold">.com</span>
+              <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-bold">.com</span>
             </div>
             <span className="text-[9px] text-slate-400 font-medium">Outlook-Style Webmail</span>
           </div>
@@ -125,15 +125,15 @@ export default function LandingPage() {
 
         {/* Center Nav Links */}
         <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-600">
-          <a href="#features" className="hover:text-blue-600 transition-colors">Features</a>
-          <Link href="/security" className="hover:text-blue-600 transition-colors">Security</Link>
-          <a href="#comparison" className="hover:text-blue-600 transition-colors">Comparison</a>
-          <Link href="/api-docs" className="hover:text-blue-600 transition-colors">API Docs</Link>
-          <Link href="/status" className="hover:text-blue-600 transition-colors flex items-center gap-1">
+          <a href="#features" className="hover:text-red-600 transition-colors">Features</a>
+          <Link href="/security" className="hover:text-red-600 transition-colors">Security</Link>
+          <a href="#comparison" className="hover:text-red-600 transition-colors">Comparison</a>
+          <Link href="/api-docs" className="hover:text-red-600 transition-colors">API Docs</Link>
+          <Link href="/status" className="hover:text-red-600 transition-colors flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>Status</span>
           </Link>
-          <a href="#faq" className="hover:text-blue-600 transition-colors">FAQ</a>
+          <a href="#faq" className="hover:text-red-600 transition-colors">FAQ</a>
         </nav>
 
         {/* Right Action CTAs */}
@@ -142,7 +142,7 @@ export default function LandingPage() {
             <div className="flex items-center gap-2">
               <Link
                 href="/mail"
-                className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold rounded-xl transition-all shadow-md shadow-blue-500/20"
+                className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white text-xs font-semibold rounded-xl transition-all shadow-md shadow-red-500/20"
               >
                 <Inbox className="w-3.5 h-3.5" />
                 <span>Go to Webmail</span>
@@ -159,13 +159,13 @@ export default function LandingPage() {
             <>
               <Link
                 href="/login"
-                className="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-blue-600 transition-colors"
+                className="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-red-600 transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
-                className="flex items-center gap-1 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-semibold rounded-xl transition-all shadow-md shadow-blue-500/20"
+                className="flex items-center gap-1 px-4 py-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white text-xs font-semibold rounded-xl transition-all shadow-md shadow-red-500/20"
               >
                 <span>Get Started Free</span>
                 <ArrowRight className="w-3 h-3" />
@@ -177,19 +177,19 @@ export default function LandingPage() {
 
       {/* 3. Hero Section */}
       <section className="relative overflow-hidden pt-12 pb-20 px-6 sm:px-10">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-blue-400/10 rounded-full blur-3xl pointer-events-none -z-10" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-red-400/10 rounded-full blur-3xl pointer-events-none -z-10" />
 
         <div className="max-w-5xl mx-auto text-center space-y-6">
           {/* Pill Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-blue-50 border border-blue-200/80 rounded-full text-xs font-semibold text-blue-700 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-red-50 border border-red-200/80 rounded-full text-xs font-semibold text-red-700 shadow-xs">
+            <Sparkles className="w-3.5 h-3.5 text-red-600" />
             <span>Next-Gen Permanent Webmail &bull; Sub-100ms OTP Engine</span>
           </div>
 
           {/* Headline */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
             Ultra-Fast, Private Webmail <br className="hidden sm:inline" />
-            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-red-600 to-rose-600 bg-clip-text text-transparent">
               Built for Security &amp; Automation
             </span>
           </h1>
@@ -205,7 +205,7 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/mail"
-                  className="px-6 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg shadow-blue-500/25 flex items-center gap-2"
+                  className="px-6 py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg shadow-red-500/25 flex items-center gap-2"
                 >
                   <Inbox className="w-4 h-4" />
                   <span>Open Webmail Inbox</span>
@@ -223,7 +223,7 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/signup"
-                  className="px-6 py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg shadow-blue-500/25 flex items-center gap-2"
+                  className="px-6 py-3.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-lg shadow-red-500/25 flex items-center gap-2"
                 >
                   <span>Create Free Inlook Account</span>
                   <ArrowRight className="w-4 h-4" />
@@ -251,11 +251,11 @@ export default function LandingPage() {
               <span>End-to-End TLS 1.3</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
-              <Lock className="w-4 h-4 text-blue-600" />
+              <Lock className="w-4 h-4 text-red-600" />
               <span>0 Ads &bull; No Tracking</span>
             </div>
             <div className="flex items-center gap-1.5 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+              <CheckCircle2 className="w-4 h-4 text-rose-600" />
               <span>100% MySQL Persistent</span>
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function LandingPage() {
         {/* 4. Live Interactive Hero UI Mockup */}
         <div className="max-w-5xl mx-auto mt-12 bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden">
           {/* Top Window Bar */}
-          <div className="h-[44px] bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between px-4">
+          <div className="h-[44px] bg-gradient-to-r from-red-600 to-rose-600 text-white flex items-center justify-between px-4">
             <div className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
               <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
@@ -278,13 +278,13 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 min-h-[340px]">
             {/* Sidebar Mock */}
             <div className="hidden md:block md:col-span-3 bg-slate-50/70 border-r border-slate-200 p-4 space-y-3 text-xs">
-              <div className="w-full h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center font-bold text-[11px] gap-1.5 shadow-xs">
+              <div className="w-full h-8 bg-red-600 text-white rounded-lg flex items-center justify-center font-bold text-[11px] gap-1.5 shadow-xs">
                 <span>+ New mail</span>
               </div>
               <div className="space-y-1 font-semibold text-slate-700 pt-1">
-                <div className="px-2.5 py-1.5 bg-blue-100/70 text-blue-700 rounded-md flex justify-between items-center text-[11px]">
+                <div className="px-2.5 py-1.5 bg-red-100/70 text-red-700 rounded-md flex justify-between items-center text-[11px]">
                   <span className="flex items-center gap-2"><Inbox className="w-3.5 h-3.5" /> Inbox</span>
-                  <span className="bg-blue-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-bold">2</span>
+                  <span className="bg-red-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-bold">2</span>
                 </div>
                 <div className="px-2.5 py-1.5 text-slate-500 flex items-center gap-2 text-[11px]">
                   <span>Sent Items</span>
@@ -298,19 +298,19 @@ export default function LandingPage() {
             {/* List Mock */}
             <div className="md:col-span-4 border-r border-slate-200 p-3 space-y-2 text-xs bg-white">
               <div className="flex justify-between text-[11px] font-bold text-slate-700 pb-2 border-b border-slate-100">
-                <span className="text-blue-600 border-b-2 border-blue-600 pb-1">Focused (2)</span>
+                <span className="text-red-600 border-b-2 border-red-600 pb-1">Focused (2)</span>
                 <span className="text-slate-400">Other</span>
               </div>
 
-              <div className="p-2.5 bg-blue-50/70 rounded-lg border border-blue-200/80 cursor-pointer">
+              <div className="p-2.5 bg-red-50/70 rounded-lg border border-red-200/80 cursor-pointer">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-slate-900 text-[11px]">Microsoft Account Team</span>
-                  <span className="text-[10px] text-blue-600 font-semibold">10:45 PM</span>
+                  <span className="text-[10px] text-red-600 font-semibold">10:45 PM</span>
                 </div>
                 <div className="text-[11px] text-slate-700 font-semibold truncate mt-0.5">
                   Security code: 849201 for Microsoft services
                 </div>
-                <div className="mt-1.5 inline-flex items-center gap-1 bg-blue-600 text-white text-[9px] font-mono px-2 py-0.5 rounded font-bold">
+                <div className="mt-1.5 inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-mono px-2 py-0.5 rounded font-bold">
                   <KeyRound className="w-2.5 h-2.5" />
                   <span>OTP: 849201</span>
                 </div>
@@ -336,15 +336,15 @@ export default function LandingPage() {
               </div>
 
               {/* Live Interactive OTP Callout */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 space-y-2">
+              <div className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-700 flex items-center gap-1.5">
                     <KeyRound className="w-3.5 h-3.5" />
                     <span>Auto-Extracted Verification Code</span>
                   </span>
                   <button
                     onClick={handleCopyDemoOtp}
-                    className="flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-all"
+                    className="flex items-center gap-1 px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-all"
                   >
                     {copiedDemoOtp ? (
                       <>
@@ -360,7 +360,7 @@ export default function LandingPage() {
                   </button>
                 </div>
 
-                <div className="text-3xl font-extrabold font-mono text-blue-600 tracking-wider">
+                <div className="text-3xl font-extrabold font-mono text-red-600 tracking-wider">
                   849201
                 </div>
                 <p className="text-[10px] text-slate-500">
@@ -376,7 +376,7 @@ export default function LandingPage() {
       <section id="features" className="py-20 bg-white border-y border-slate-200/80 px-6 sm:px-10">
         <div className="max-w-6xl mx-auto space-y-12">
           <div className="text-center space-y-3 max-w-2xl mx-auto">
-            <span className="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Why InlookLive?</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-red-600 font-bold">Why InlookLive?</span>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               Engineered for Speed, Privacy &amp; Daily Reliability
             </h2>
@@ -387,8 +387,8 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Feature 1 */}
-            <div className="p-6 rounded-2xl border border-slate-200 hover:border-blue-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-100/70 text-blue-600 flex items-center justify-center">
+            <div className="p-6 rounded-2xl border border-slate-200 hover:border-red-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-red-100/70 text-red-600 flex items-center justify-center">
                 <Inbox className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-base">Permanent Private Webmail</h3>
@@ -398,8 +398,8 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 2 */}
-            <div className="p-6 rounded-2xl border border-slate-200 hover:border-blue-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-100/70 text-indigo-600 flex items-center justify-center">
+            <div className="p-6 rounded-2xl border border-slate-200 hover:border-red-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-100/70 text-rose-600 flex items-center justify-center">
                 <KeyRound className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-base">Sub-100ms OTP Sentinel</h3>
@@ -409,7 +409,7 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 3 */}
-            <div className="p-6 rounded-2xl border border-slate-200 hover:border-blue-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl border border-slate-200 hover:border-red-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-100/70 text-emerald-600 flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
@@ -420,7 +420,7 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 4 */}
-            <div className="p-6 rounded-2xl border border-slate-200 hover:border-blue-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl border border-slate-200 hover:border-red-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-amber-100/70 text-amber-600 flex items-center justify-center">
                 <Sliders className="w-5 h-5" />
               </div>
@@ -431,7 +431,7 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 5 */}
-            <div className="p-6 rounded-2xl border border-slate-200 hover:border-blue-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl border border-slate-200 hover:border-red-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-purple-100/70 text-purple-600 flex items-center justify-center">
                 <Code className="w-5 h-5" />
               </div>
@@ -442,7 +442,7 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 6 */}
-            <div className="p-6 rounded-2xl border border-slate-200 hover:border-blue-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl border border-slate-200 hover:border-red-400/60 bg-slate-50/50 hover:bg-white transition-all shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-rose-100/70 text-rose-600 flex items-center justify-center">
                 <Lock className="w-5 h-5" />
               </div>
@@ -456,10 +456,10 @@ export default function LandingPage() {
       </section>
 
       {/* 6. Comparison Table: InlookLive vs Others */}
-      <section id="comparison" className="py-20 px-6 sm:px-10 bg-[#f8fafc]">
+      <section id="comparison" className="py-20 px-6 sm:px-10 bg-[#ffffff]">
         <div className="max-w-4xl mx-auto space-y-10">
           <div className="text-center space-y-3">
-            <span className="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Side-By-Side Comparison</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-red-600 font-bold">Side-By-Side Comparison</span>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
               Why Users Choose InlookLive
             </h2>
@@ -474,7 +474,7 @@ export default function LandingPage() {
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-mono">
                   <tr>
                     <th className="p-4 font-semibold">Platform Capability</th>
-                    <th className="p-4 font-bold text-blue-600 bg-blue-50/60">InlookLive.com</th>
+                    <th className="p-4 font-bold text-red-600 bg-red-50/60">InlookLive.com</th>
                     <th className="p-4 font-semibold">Gmail / Outlook</th>
                     <th className="p-4 font-semibold">Disposable Temp Mail</th>
                   </tr>
@@ -482,31 +482,31 @@ export default function LandingPage() {
                 <tbody className="divide-y divide-slate-100">
                   <tr>
                     <td className="p-4 font-semibold text-slate-800">Permanent Account &amp; Storage</td>
-                    <td className="p-4 text-emerald-600 font-bold bg-blue-50/20">Yes (MySQL)</td>
+                    <td className="p-4 text-emerald-600 font-bold bg-red-50/20">Yes (MySQL)</td>
                     <td className="p-4 text-emerald-600 font-bold">Yes</td>
                     <td className="p-4 text-rose-500 font-bold">No (Wipes in 10m)</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-semibold text-slate-800">Sub-100ms Automatic OTP Extraction</td>
-                    <td className="p-4 text-emerald-600 font-bold bg-blue-50/20">Yes (1-Click Copy)</td>
+                    <td className="p-4 text-emerald-600 font-bold bg-red-50/20">Yes (1-Click Copy)</td>
                     <td className="p-4 text-rose-500">No (Manual search)</td>
                     <td className="p-4 text-amber-500">Sometimes (Slow)</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-semibold text-slate-800">Phone Number Verification Required</td>
-                    <td className="p-4 text-emerald-600 font-bold bg-blue-50/20">No (Instant Signup)</td>
+                    <td className="p-4 text-emerald-600 font-bold bg-red-50/20">No (Instant Signup)</td>
                     <td className="p-4 text-rose-500 font-bold">Yes (Mandatory)</td>
                     <td className="p-4 text-emerald-600">No</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-semibold text-slate-800">Ad Profiling &amp; Marketing Tracking</td>
-                    <td className="p-4 text-emerald-600 font-bold bg-blue-50/20">Zero Ads / 0 Tracking</td>
+                    <td className="p-4 text-emerald-600 font-bold bg-red-50/20">Zero Ads / 0 Tracking</td>
                     <td className="p-4 text-rose-500">Heavily Tracked</td>
                     <td className="p-4 text-rose-500">Invasive Ads</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-semibold text-slate-800">Developer REST API &amp; Bot Access</td>
-                    <td className="p-4 text-emerald-600 font-bold bg-blue-50/20">Native JSON API</td>
+                    <td className="p-4 text-emerald-600 font-bold bg-red-50/20">Native JSON API</td>
                     <td className="p-4 text-slate-500">Complex OAuth</td>
                     <td className="p-4 text-slate-500">Unreliable / Blocked</td>
                   </tr>
@@ -521,7 +521,7 @@ export default function LandingPage() {
       <section id="faq" className="py-20 bg-white border-t border-slate-200/80 px-6 sm:px-10">
         <div className="max-w-3xl mx-auto space-y-10">
           <div className="text-center space-y-3">
-            <span className="text-xs font-mono uppercase tracking-widest text-blue-600 font-bold">Answers &amp; Help</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-red-600 font-bold">Answers &amp; Help</span>
             <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Frequently Asked Questions</h2>
             <p className="text-xs sm:text-sm text-slate-500">Got questions? We have clear answers.</p>
           </div>
@@ -554,14 +554,14 @@ export default function LandingPage() {
       </section>
 
       {/* 8. Call to Action Banner */}
-      <section className="py-16 px-6 sm:px-10 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white text-center">
+      <section className="py-16 px-6 sm:px-10 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white text-center">
         <div className="max-w-3xl mx-auto space-y-5">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             {currentUser
               ? "Your InlookLive inbox is active & waiting."
               : "Ready to upgrade your webmail experience?"}
           </h2>
-          <p className="text-sm text-blue-100 max-w-xl mx-auto">
+          <p className="text-sm text-red-100 max-w-xl mx-auto">
             {currentUser
               ? `You are currently authenticated as ${currentUser.email}. Launch your webmail client to check incoming messages and verification codes.`
               : "Get your private @inlooklive.com address in less than 30 seconds. No credit card, no phone number verification required."}
@@ -571,14 +571,14 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/mail"
-                  className="px-6 py-3 bg-white hover:bg-slate-100 text-blue-700 font-bold text-xs rounded-xl shadow-lg transition-all flex items-center gap-2"
+                  className="px-6 py-3 bg-white hover:bg-slate-100 text-red-700 font-bold text-xs rounded-xl shadow-lg transition-all flex items-center gap-2"
                 >
                   <Inbox className="w-4 h-4" />
                   <span>Launch Webmail Inbox &rarr;</span>
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="px-6 py-3 bg-blue-800/80 hover:bg-blue-800 text-white font-bold text-xs rounded-xl border border-white/20 transition-all cursor-pointer"
+                  className="px-6 py-3 bg-red-800/80 hover:bg-red-800 text-white font-bold text-xs rounded-xl border border-white/20 transition-all cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -587,13 +587,13 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/signup"
-                  className="px-6 py-3 bg-white hover:bg-slate-100 text-blue-700 font-bold text-xs rounded-xl shadow-lg transition-all"
+                  className="px-6 py-3 bg-white hover:bg-slate-100 text-red-700 font-bold text-xs rounded-xl shadow-lg transition-all"
                 >
                   Create Free Account &rarr;
                 </Link>
                 <Link
                   href="/mail"
-                  className="px-6 py-3 bg-blue-800/80 hover:bg-blue-800 text-white font-bold text-xs rounded-xl border border-white/20 transition-all"
+                  className="px-6 py-3 bg-red-800/80 hover:bg-red-800 text-white font-bold text-xs rounded-xl border border-white/20 transition-all"
                 >
                   Open Webmail Inbox
                 </Link>
@@ -609,7 +609,7 @@ export default function LandingPage() {
           {/* Brand Col */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">
+              <div className="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white font-bold">
                 <Mail className="w-4 h-4" />
               </div>
               <span className="font-bold text-sm text-white">InlookLive.com</span>
@@ -629,7 +629,7 @@ export default function LandingPage() {
               <li><Link href="/mail" className="hover:text-white">Webmail Client</Link></li>
               {currentUser ? (
                 <>
-                  <li><Link href="/mail" className="hover:text-white font-semibold text-blue-400">Active: {currentUser.email}</Link></li>
+                  <li><Link href="/mail" className="hover:text-white font-semibold text-red-400">Active: {currentUser.email}</Link></li>
                   <li><button onClick={handleSignOut} className="hover:text-red-400 text-left cursor-pointer">Sign Out</button></li>
                 </>
               ) : (

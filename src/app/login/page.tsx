@@ -115,21 +115,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] flex flex-col justify-between items-center py-10 px-4 font-sans text-slate-800 select-none">
+    <div className="min-h-screen w-full bg-gradient-to-br from-white via-red-50/40 to-white flex flex-col justify-between items-center py-10 px-4 font-sans text-slate-900 select-none">
       <div className="w-full flex justify-center flex-1 items-center">
-        <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        <div className="w-full max-w-[440px] bg-white rounded-2xl shadow-xl shadow-red-900/5 border border-red-100 overflow-hidden">
           {/* Brand Header Banner */}
-          <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 p-6 text-white text-center relative overflow-hidden">
+          <div className="bg-gradient-to-r from-red-600 via-red-700 to-rose-700 p-6 text-white text-center relative overflow-hidden">
             <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
 
             <div className="flex justify-center mb-2">
-              <div className="w-12 h-12 rounded-xl bg-white text-blue-600 flex items-center justify-center shadow-lg font-bold">
-                <Mail className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 rounded-xl bg-white text-red-600 flex items-center justify-center shadow-lg font-bold">
+                <Mail className="w-6 h-6 text-red-600" />
               </div>
             </div>
 
             <h1 className="text-xl font-bold tracking-tight text-white">InlookLive.com</h1>
-            <p className="text-xs text-blue-100 mt-0.5">
+            <p className="text-xs text-red-100 mt-0.5">
               Secure Webmail &amp; Private Inbox Platform
             </p>
           </div>
@@ -144,7 +144,7 @@ export default function LoginPage() {
               }}
               className={`flex-1 py-3 text-center transition-colors border-b-2 flex items-center justify-center gap-1.5 ${
                 activeTab === "standard"
-                  ? "border-blue-600 text-blue-600 bg-white"
+                  ? "border-red-600 text-red-600 bg-white"
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
@@ -159,7 +159,7 @@ export default function LoginPage() {
               }}
               className={`flex-1 py-3 text-center transition-colors border-b-2 flex items-center justify-center gap-1.5 ${
                 activeTab === "quick"
-                  ? "border-blue-600 text-blue-600 bg-white"
+                  ? "border-red-600 text-red-600 bg-white"
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
@@ -188,7 +188,7 @@ export default function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="user@inlooklive.com"
-                      className="w-full h-[40px] pl-9 pr-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full h-[40px] pl-9 pr-3 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       required
                     />
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -200,7 +200,7 @@ export default function LoginPage() {
                     <label className="text-xs font-semibold text-slate-700">
                       Password
                     </label>
-                    <a href="#" className="text-[11px] text-blue-600 hover:underline">
+                    <a href="#" className="text-[11px] text-red-600 hover:underline">
                       Forgot?
                     </a>
                   </div>
@@ -210,7 +210,7 @@ export default function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter password"
-                      className="w-full h-[40px] pl-9 pr-10 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                      className="w-full h-[40px] pl-9 pr-10 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                       required
                     />
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -227,7 +227,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-[42px] bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full h-[42px] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>{isLoading ? "Signing In..." : "Sign In to InlookLive"}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -237,7 +237,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={fillDemoCredentials}
-                    className="text-[11px] text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full border border-blue-200 transition-colors cursor-pointer"
+                    className="text-[11px] text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full border border-red-200 transition-colors cursor-pointer"
                   >
                     ⚡ Auto-fill Demo Account
                   </button>
@@ -246,7 +246,7 @@ export default function LoginPage() {
             ) : (
               <form onSubmit={handleQuickLogin} className="space-y-4">
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Haromail automated format: Enter <code className="bg-slate-100 px-1.5 py-0.5 rounded text-blue-600 font-mono">email:password</code> or your private mailbox address to jump straight into your inbox.
+                  Haromail automated format: Enter <code className="bg-slate-100 px-1.5 py-0.5 rounded text-red-600 font-mono">email:password</code> or your private mailbox address to jump straight into your inbox.
                 </p>
 
                 <div className="relative">
@@ -255,7 +255,7 @@ export default function LoginPage() {
                     value={quickInput}
                     onChange={(e) => setQuickInput(e.target.value)}
                     placeholder="official@inlooklive.com:password123"
-                    className="w-full h-[40px] px-3 font-mono text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    className="w-full h-[40px] px-3 font-mono text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                     required
                   />
                 </div>
@@ -263,7 +263,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-[42px] bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-semibold rounded-lg text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full h-[42px] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-semibold rounded-lg text-xs transition-all shadow-md shadow-red-600/20 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Zap className="w-4 h-4" />
                   <span>{isLoading ? "Connecting..." : "Open Inbox Instantly"}</span>
@@ -274,7 +274,7 @@ export default function LoginPage() {
             {/* Links footer */}
             <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
               <span className="text-slate-500">New to InlookLive?</span>
-              <Link href="/signup" className="text-blue-600 hover:underline font-semibold">
+              <Link href="/signup" className="text-red-600 hover:underline font-semibold">
                 Create an account &rarr;
               </Link>
             </div>

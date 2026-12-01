@@ -46,14 +46,14 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white p-5 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-red-600 via-red-700 to-rose-700 text-white p-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <Server className="w-5 h-5 text-white" />
             </div>
             <div>
               <h2 className="text-base font-bold text-white">IMAP &amp; SMTP Server Settings</h2>
-              <p className="text-[11px] text-blue-100">
+              <p className="text-[11px] text-red-100">
                 Connect your InlookLive account to iPhone, Android, or Outlook Desktop
               </p>
             </div>
@@ -71,7 +71,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
           {/* User Account Capsule */}
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-blue-600" />
+              <Mail className="w-4 h-4 text-red-600" />
               <span className="text-slate-500 font-medium">Your Inlook Handle:</span>
               <strong className="text-slate-900 font-mono">{userEmail}</strong>
             </div>
@@ -84,7 +84,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
           <div className="space-y-2 border border-slate-200 rounded-xl p-4 bg-white shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-blue-600" />
+                <span className="w-2 h-2 rounded-full bg-red-600" />
                 <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wide">
                   Incoming Mail (IMAP)
                 </h3>
@@ -99,7 +99,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
                   <span>imap.inlooklive.com</span>
                   <button
                     onClick={() => handleCopy("imap.inlooklive.com", "imap_host")}
-                    className="text-slate-400 hover:text-blue-600 cursor-pointer"
+                    className="text-slate-400 hover:text-red-600 cursor-pointer"
                   >
                     {copiedKey === "imap_host" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -112,7 +112,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
                   <span>Port 993 (SSL/TLS)</span>
                   <button
                     onClick={() => handleCopy("993", "imap_port")}
-                    className="text-slate-400 hover:text-blue-600 cursor-pointer"
+                    className="text-slate-400 hover:text-red-600 cursor-pointer"
                   >
                     {copiedKey === "imap_port" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -125,7 +125,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
           <div className="space-y-2 border border-slate-200 rounded-xl p-4 bg-white shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-indigo-600" />
+                <span className="w-2 h-2 rounded-full bg-rose-600" />
                 <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wide">
                   Outgoing Mail (SMTP)
                 </h3>
@@ -140,7 +140,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
                   <span>smtp.inlooklive.com</span>
                   <button
                     onClick={() => handleCopy("smtp.inlooklive.com", "smtp_host")}
-                    className="text-slate-400 hover:text-blue-600 cursor-pointer"
+                    className="text-slate-400 hover:text-red-600 cursor-pointer"
                   >
                     {copiedKey === "smtp_host" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -153,7 +153,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
                   <span>Port 587 (STARTTLS)</span>
                   <button
                     onClick={() => handleCopy("587", "smtp_port")}
-                    className="text-slate-400 hover:text-blue-600 cursor-pointer"
+                    className="text-slate-400 hover:text-red-600 cursor-pointer"
                   >
                     {copiedKey === "smtp_port" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -163,12 +163,12 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
           </div>
 
           {/* 3. Setup Steps for Mobile / Desktop */}
-          <div className="bg-blue-50/60 rounded-xl p-4 border border-blue-100 space-y-2">
-            <h4 className="font-bold text-blue-900 text-xs flex items-center gap-1.5">
-              <Smartphone className="w-3.5 h-3.5 text-blue-600" />
+          <div className="bg-red-50/60 rounded-xl p-4 border border-red-100 space-y-2">
+            <h4 className="font-bold text-red-900 text-xs flex items-center gap-1.5">
+              <Smartphone className="w-3.5 h-3.5 text-red-600" />
               <span>How to add to iPhone / Android Mail Apps</span>
             </h4>
-            <ol className="list-decimal pl-4 space-y-1 text-[11px] text-blue-900/80">
+            <ol className="list-decimal pl-4 space-y-1 text-[11px] text-red-900/80">
               <li>Open your phone&apos;s Settings &gt; Mail &gt; Accounts &gt; Add Account &gt; <strong>Other</strong>.</li>
               <li>Select <strong>Add Mail Account</strong> and enter your `@inlooklive.com` email and password.</li>
               <li>Enter Hostname: <code className="bg-white/80 px-1 rounded font-bold">imap.inlooklive.com</code> and SMTP: <code className="bg-white/80 px-1 rounded font-bold">smtp.inlooklive.com</code>.</li>
@@ -184,7 +184,7 @@ export const ImapSmtpModal: React.FC<ImapSmtpModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors cursor-pointer"
+            className="px-4 py-1.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors cursor-pointer"
           >
             Done
           </button>

@@ -64,28 +64,28 @@ export default function StatusPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 font-sans flex flex-col justify-between">
+    <div className="min-h-screen bg-[#ffffff] text-slate-800 font-sans flex flex-col justify-between">
       {/* Top Header */}
       <header className="h-[60px] bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
         <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-blue-500/20">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-red-600 to-rose-600 flex items-center justify-center text-white font-bold shadow-md shadow-red-500/20">
             <Mail className="w-4 h-4" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5 leading-none">
               <span className="font-bold text-base tracking-tight text-slate-900">InlookLive</span>
-              <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
+              <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-mono font-medium">.com</span>
             </div>
             <span className="text-[9px] text-slate-400">System Status</span>
           </div>
         </Link>
 
         <div className="flex items-center gap-4 text-xs font-semibold">
-          <Link href="/" className="text-slate-600 hover:text-blue-600 flex items-center gap-1">
+          <Link href="/" className="text-slate-600 hover:text-red-600 flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Home</span>
           </Link>
-          <Link href="/mail" className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-xs">
+          <Link href="/mail" className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors shadow-xs">
             Open Webmail
           </Link>
         </div>
@@ -172,12 +172,12 @@ export default function StatusPage() {
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-6 px-6 text-center text-xs text-slate-500">
         <div className="flex flex-wrap justify-center gap-6 mb-3">
-          <Link href="/" className="hover:text-blue-600">Home</Link>
-          <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-blue-600">Terms of Service</Link>
-          <Link href="/security" className="hover:text-blue-600">Security Specs</Link>
-          <Link href="/api-docs" className="hover:text-blue-600">API Documentation</Link>
-          <Link href="/status" className="text-blue-600 font-semibold">System Status</Link>
+          <Link href="/" className="hover:text-red-600">Home</Link>
+          <Link href="/privacy" className="hover:text-red-600">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-red-600">Terms of Service</Link>
+          <Link href="/security" className="hover:text-red-600">Security Specs</Link>
+          <Link href="/api-docs" className="hover:text-red-600">API Documentation</Link>
+          <Link href="/status" className="text-red-600 font-semibold">System Status</Link>
         </div>
         <div>
           &copy; 2026 InlookLive.com &bull; Real-Time Infrastructure

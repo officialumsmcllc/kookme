@@ -50,7 +50,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
   if (!email) {
     return (
       <div className="flex-1 h-full bg-[#fcfcfc] flex flex-col items-center justify-center text-center p-8 select-none">
-        <div className="w-16 h-16 rounded-full bg-[#f3f2f1] flex items-center justify-center text-[#0078d4] mb-4 shadow-xs">
+        <div className="w-16 h-16 rounded-full bg-[#f3f2f1] flex items-center justify-center text-[#dc2626] mb-4 shadow-xs">
           <Mail className="w-8 h-8" />
         </div>
         <h3 className="text-sm font-semibold text-[#201f1e]">Select an item to read</h3>
@@ -113,21 +113,21 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
             onClick={() => onReply(email)}
             className="flex items-center gap-1.5 px-2.5 py-1 text-[#201f1e] hover:bg-[#f3f2f1] rounded transition-colors"
           >
-            <Reply className="w-4 h-4 text-[#0078d4]" />
+            <Reply className="w-4 h-4 text-[#dc2626]" />
             <span>Reply</span>
           </button>
           <button
             onClick={() => onReply(email)}
             className="flex items-center gap-1.5 px-2.5 py-1 text-[#201f1e] hover:bg-[#f3f2f1] rounded transition-colors hidden sm:flex"
           >
-            <ReplyAll className="w-4 h-4 text-[#0078d4]" />
+            <ReplyAll className="w-4 h-4 text-[#dc2626]" />
             <span>Reply all</span>
           </button>
           <button
             onClick={() => onReply(email)}
             className="flex items-center gap-1.5 px-2.5 py-1 text-[#201f1e] hover:bg-[#f3f2f1] rounded transition-colors hidden sm:flex"
           >
-            <Forward className="w-4 h-4 text-[#0078d4]" />
+            <Forward className="w-4 h-4 text-[#dc2626]" />
             <span>Forward</span>
           </button>
 
@@ -188,7 +188,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
         <div className="flex items-start justify-between pb-4 border-b border-[#edebe9] mb-5">
           <div className="flex items-center gap-3">
             {/* Sender Initials Avatar */}
-            <div className="w-10 h-10 rounded-full bg-[#0078d4] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-full bg-[#dc2626] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
               {getInitials(email.fromName)}
             </div>
 
@@ -220,13 +220,13 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
 
         {/* 3. HAROMAIL-STYLE SMART OTP & QUICK ACTION BANNER */}
         {email.otpCode && (
-          <div className="mb-6 p-4 rounded-lg bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="mb-6 p-4 rounded-lg bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#0078d4] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-[#dc2626] text-white flex items-center justify-center shrink-0 shadow-sm">
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#0078d4] uppercase tracking-wider">
+                <div className="text-xs font-semibold text-[#dc2626] uppercase tracking-wider">
                   Verification Code Detected
                 </div>
                 <div className="font-mono text-2xl font-bold tracking-widest text-[#201f1e] mt-0.5 select-all">
@@ -238,7 +238,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => handleCopyOtp(email.otpCode!)}
-                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded shadow-xs transition-colors"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 bg-[#dc2626] hover:bg-[#b91c1c] text-white text-xs font-semibold rounded shadow-xs transition-colors"
               >
                 {copiedOtp ? (
                   <>
@@ -279,11 +279,11 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
               {email.attachments.map((att, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-white border border-[#edebe9] rounded text-xs hover:border-[#0078d4] cursor-pointer transition-colors"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-white border border-[#edebe9] rounded text-xs hover:border-[#dc2626] cursor-pointer transition-colors"
                 >
                   <span className="font-medium text-[#201f1e]">{att.name}</span>
                   <span className="text-[#a19f9d] text-[10px]">({att.size})</span>
-                  <Download className="w-3.5 h-3.5 text-[#0078d4]" />
+                  <Download className="w-3.5 h-3.5 text-[#dc2626]" />
                 </div>
               ))}
             </div>

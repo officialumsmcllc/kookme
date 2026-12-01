@@ -1,20 +1,20 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookMail.com (Distinctive Webmail & Admin Platform)
+ * Project: InlookLive.com (Distinctive Webmail & Admin Platform)
  * ============================================================== */
 
 @import "tailwindcss";
 
 :root {
   --background: #ffffff;
-  --foreground: #1e293b;
-  --inlook-primary: #2563eb;
-  --inlook-indigo: #4f46e5;
-  --inlook-hover: #1d4ed8;
-  --inlook-light: #eff6ff;
-  --inlook-border: #e2e8f0;
-  --inlook-subtle: #f8fafc;
+  --foreground: #18181b;
+  --inlook-primary: #dc2626;
+  --inlook-rose: #e11d48;
+  --inlook-hover: #b91c1c;
+  --inlook-light: #fef2f2;
+  --inlook-border: #fecaca;
+  --inlook-subtle: #fffafa;
   --inlook-text-muted: #64748b;
 }
 
@@ -24,7 +24,7 @@ html {
 
 body {
   background-color: #ffffff;
-  color: #1e293b;
+  color: #18181b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   margin: 0;
   padding: 0;
@@ -34,7 +34,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Inlook subtle scrollbar */
+/* Custom InlookLive subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -43,41 +43,41 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #e4e4e7;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #dc2626;
 }
 
-/* Inlook Brand Gradients */
+/* InlookLive Brand Gradients (Red & White) */
 .inlook-gradient {
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, #dc2626 0%, #e11d48 100%);
 }
 
 .inlook-gradient-soft {
-  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+  background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
 }
 
 .inlook-gradient-dark {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  background: linear-gradient(135deg, #18181b 0%, #450a0a 100%);
 }
 
 /* Active tab & selection styling */
 .inlook-active-tab {
-  color: #2563eb;
+  color: #dc2626;
   font-weight: 600;
-  border-bottom: 2px solid #2563eb;
+  border-bottom: 2px solid #dc2626;
 }
 
 .inlook-email-selected {
-  background-color: #f1f5f9 !important;
-  border-left: 3px solid #2563eb !important;
+  background-color: #fef2f2 !important;
+  border-left: 3px solid #dc2626 !important;
 }
 
 /* Pulse animation for new incoming emails */
 @keyframes highlightNew {
-  0% { background-color: #dbeafe; }
+  0% { background-color: #fee2e2; }
   100% { background-color: #ffffff; }
 }
 

@@ -149,7 +149,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Header (Microsoft Outlook Blue) */}
-        <div className="bg-gradient-to-r from-[#0078d4] via-[#106ebe] to-[#005a9e] text-white p-5 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-[#dc2626] via-[#b91c1c] to-[#991b1b] text-white p-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shadow-inner">
               <Mail className="w-5 h-5 text-white" />
@@ -161,7 +161,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                   ⚡ 1-Sec Delivery
                 </span>
               </h2>
-              <p className="text-[11px] text-blue-100">
+              <p className="text-[11px] text-red-100">
                 Link any @hotmail.com or @outlook.com to receive live OTPs inside InlookLive
               </p>
             </div>
@@ -177,16 +177,16 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
         {/* Modal Body */}
         <div className="p-5 overflow-y-auto space-y-4">
           {/* Quick Paste Bar */}
-          <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2">
+          <div className="p-3 bg-red-50/70 border border-red-200 rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-blue-900 flex items-center gap-1.5">
-                <ClipboardPaste className="w-3.5 h-3.5 text-blue-700" />
+              <span className="text-[11px] font-bold text-red-900 flex items-center gap-1.5">
+                <ClipboardPaste className="w-3.5 h-3.5 text-red-700" />
                 Quick Combo Paste (email|password|token)
               </span>
               <button
                 type="button"
                 onClick={handleClearFields}
-                className="text-[10px] font-semibold text-blue-700 hover:text-blue-800 bg-white border border-blue-200 px-2 py-0.5 rounded shadow-2xs flex items-center gap-1 cursor-pointer transition-colors"
+                className="text-[10px] font-semibold text-red-700 hover:text-red-800 bg-white border border-red-200 px-2 py-0.5 rounded shadow-2xs flex items-center gap-1 cursor-pointer transition-colors"
               >
                 Clear Fields
               </button>
@@ -196,9 +196,9 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
               value={comboInput}
               onChange={(e) => handleComboChange(e.target.value)}
               placeholder="user@outlook.com|password|M.C555_BAY..."
-              className="w-full text-xs px-3 py-2 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono text-slate-800"
+              className="w-full text-xs px-3 py-2 bg-white border border-red-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 font-mono text-slate-800"
             />
-            <span className="text-[10px] text-blue-800/80 block">
+            <span className="text-[10px] text-red-800/80 block">
               Standard format: <code>user@outlook.com|password|refresh_token</code>
             </span>
           </div>
@@ -207,7 +207,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
           <div className="space-y-3 pt-1">
             <div>
               <label className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-blue-600" />
+                <Mail className="w-3.5 h-3.5 text-red-600" />
                 Hotmail / Outlook Email Address
               </label>
               <input
@@ -215,13 +215,13 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="official@hotmail.com or @outlook.com"
-                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono"
+                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 font-mono"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-blue-600" />
+                <Lock className="w-3.5 h-3.5 text-red-600" />
                 Account Password (Optional if using Token)
               </label>
               <input
@@ -229,7 +229,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono"
+                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 font-mono"
               />
             </div>
 
@@ -243,7 +243,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder="M.C555_BAY.0.U..."
-                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono"
+                className="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-600 font-mono"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                     <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                       Auto-Detected Verification Code
                     </span>
-                    <span className="text-3xl font-black text-blue-600 font-mono tracking-widest block my-0.5">
+                    <span className="text-3xl font-black text-red-600 font-mono tracking-widest block my-0.5">
                       {result.otp}
                     </span>
                     <span className="text-[11px] text-slate-500 block truncate max-w-[260px]">
@@ -296,7 +296,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                   </div>
                   <button
                     onClick={handleCopyCode}
-                    className="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+                    className="px-3.5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
                   >
                     {copied ? (
                       <>
@@ -329,7 +329,7 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
             <button
               onClick={handleConnect}
               disabled={loading}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
             >
               {loading ? (
                 <>
