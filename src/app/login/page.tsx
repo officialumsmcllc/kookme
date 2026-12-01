@@ -31,12 +31,6 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const fillDemoCredentials = () => {
-    setEmail("official@inlooklive.com");
-    setPassword("password123");
-    setQuickInput("official@inlooklive.com:password123");
-  };
-
   useEffect(() => {
     try {
       const stored = localStorage.getItem("inlook_user");
@@ -72,6 +66,10 @@ export default function LoginPage() {
       }
 
       localStorage.setItem("inlook_user", JSON.stringify(data.user));
+      localStorage.setItem(
+        "inlook_saved_creds",
+        JSON.stringify({ email: data.user.email, password, isNew: false })
+      );
 
       if (data.user.role === "admin" && email.startsWith("admin@")) {
         sessionStorage.setItem("inlook_admin_auth", "true");
@@ -103,6 +101,13 @@ export default function LoginPage() {
       const data = await res.json();
       if (data.success && data.user) {
         localStorage.setItem("inlook_user", JSON.stringify(data.user));
+        const quickPass = quickInput.includes(":") ? quickInput.split(":")[1] : "";
+        if (quickPass) {
+          localStorage.setItem(
+            "inlook_saved_creds",
+            JSON.stringify({ email: data.user.email, password: quickPass, isNew: false })
+          );
+        }
         router.push("/mail");
       } else {
         setErrorMessage(data.error || "Quick access failed.");
@@ -232,16 +237,6 @@ export default function LoginPage() {
                   <span>{isLoading ? "Signing In..." : "Sign In to InlookLive"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-
-                <div className="flex justify-center pt-1">
-                  <button
-                    type="button"
-                    onClick={fillDemoCredentials}
-                    className="text-[11px] text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full border border-red-200 transition-colors cursor-pointer"
-                  >
-                    ⚡ Auto-fill Demo Account
-                  </button>
-                </div>
               </form>
             ) : (
               <form onSubmit={handleQuickLogin} className="space-y-4">

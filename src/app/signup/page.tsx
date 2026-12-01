@@ -48,6 +48,7 @@ export default function SignupPage() {
     if (!password) {
       setPassword(`pass${Math.floor(100000 + Math.random() * 900000)}`);
     }
+    setShowPassword(true);
     setErrorMessage("");
   };
 
@@ -74,6 +75,10 @@ export default function SignupPage() {
       }
 
       localStorage.setItem("inlook_user", JSON.stringify(data.user));
+      localStorage.setItem(
+        "inlook_saved_creds",
+        JSON.stringify({ email: targetEmail, password: targetPass, isNew: true })
+      );
       router.push("/mail");
     } catch {
       setErrorMessage("Network error occurred. Please try again.");

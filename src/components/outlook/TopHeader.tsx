@@ -23,6 +23,7 @@ import {
   LogOut,
   User,
   Server,
+  KeyRound,
 } from "lucide-react";
 
 interface TopHeaderProps {
@@ -32,6 +33,7 @@ interface TopHeaderProps {
   onOpenImapModal?: () => void;
   onOpenHotmailModal?: () => void;
   onOpenGoogleOAuthModal?: () => void;
+  onOpenCredentialsModal?: () => void;
   onRefresh: () => void;
   onSimulateIncoming: () => void;
   isRefreshing: boolean;
@@ -60,6 +62,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   currentUser,
   onSignOut,
   isCurrentLinked,
+  onOpenCredentialsModal,
 }) => {
   const [copied, setCopied] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -217,6 +220,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </div>
 
               <div className="py-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileDropdownOpen(false);
+                    onOpenCredentialsModal?.();
+                  }}
+                  className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-red-50 text-red-700 font-semibold cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4 text-red-600" />
+                  <span>Account Credentials (Copy / Save)</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
