@@ -176,14 +176,137 @@ export default function LandingPage() {
       </header>
 
       {/* 3. Hero Section */}
-      <section className="relative overflow-hidden pt-12 pb-20 px-6 sm:px-10">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-red-400/10 rounded-full blur-3xl pointer-events-none -z-10" />
+      <section className="relative overflow-hidden pt-12 pb-20 px-6 sm:px-10 bg-gradient-to-b from-white via-red-50/30 to-white">
+        {/* Animated Incoming Mails Background Banner */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-6 h-[340px] pointer-events-none select-none overflow-hidden hero-marquee-mask opacity-80"
+        >
+          <div className="space-y-4 py-2">
+            {/* Row 1: Moving Left */}
+            <div className="animate-marquee-left gap-4">
+              {[...Array(2)].map((_, loopIdx) => (
+                <div key={`r1-${loopIdx}`} className="flex items-center gap-4 pr-4">
+                  {[
+                    { from: "Microsoft Security", code: "849201", box: "kasha@inlooklive.com", ms: "38ms" },
+                    { from: "OpenAI Auth", code: "392014", box: "dev@inlooklive.com", ms: "19ms" },
+                    { from: "Discord Verify", code: "512893", box: "user1@inlooklive.com", ms: "24ms" },
+                    { from: "GitHub OTP", code: "774190", box: "ops@inlooklive.com", ms: "31ms" },
+                    { from: "Stripe Security", code: "604812", box: "pay@inlooklive.com", ms: "22ms" },
+                  ].map((item, idx) => (
+                    <div
+                      key={`r1-${loopIdx}-${idx}`}
+                      className="flex items-center gap-3 px-4 py-2.5 bg-white/95 border border-red-200/80 rounded-xl shadow-sm min-w-[270px]"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center text-red-600 shrink-0">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-slate-800 truncate">{item.from}</span>
+                          <span className="text-[9px] font-mono text-emerald-600 font-semibold flex items-center gap-1 shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            {item.ms}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 mt-0.5">
+                          <span className="text-[10px] text-slate-400 font-mono truncate">{item.box}</span>
+                          <span className="text-[10px] font-mono font-bold text-red-600 bg-red-50 px-1.5 py-0.2 rounded">
+                            {item.code}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
 
-        <div className="max-w-5xl mx-auto text-center space-y-6">
+            {/* Row 2: Moving Right */}
+            <div className="animate-marquee-right gap-4">
+              {[...Array(2)].map((_, loopIdx) => (
+                <div key={`r2-${loopIdx}`} className="flex items-center gap-4 pr-4">
+                  {[
+                    { from: "Outlook Live Sync", code: "918204", box: "inbox@inlooklive.com", ms: "29ms" },
+                    { from: "Apple ID Team", code: "294810", box: "alex@inlooklive.com", ms: "41ms" },
+                    { from: "Amazon Login", code: "482910", box: "shop@inlooklive.com", ms: "17ms" },
+                    { from: "Cloudflare Access", code: "739102", box: "admin@inlooklive.com", ms: "25ms" },
+                    { from: "PayPal Notice", code: "158392", box: "billing@inlooklive.com", ms: "33ms" },
+                  ].map((item, idx) => (
+                    <div
+                      key={`r2-${loopIdx}-${idx}`}
+                      className="flex items-center gap-3 px-4 py-2.5 bg-white/95 border border-red-200/80 rounded-xl shadow-sm min-w-[270px]"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0">
+                        <Zap className="w-4 h-4" />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-slate-800 truncate">{item.from}</span>
+                          <span className="text-[9px] font-mono text-red-600 font-semibold shrink-0">INCOMING</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 mt-0.5">
+                          <span className="text-[10px] text-slate-400 font-mono truncate">{item.box}</span>
+                          <span className="text-[10px] font-mono font-bold text-red-600 bg-red-50 px-1.5 py-0.2 rounded">
+                            {item.code}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            {/* Row 3: Moving Left Slow */}
+            <div className="animate-marquee-left-slow gap-4">
+              {[...Array(2)].map((_, loopIdx) => (
+                <div key={`r3-${loopIdx}`} className="flex items-center gap-4 pr-4">
+                  {[
+                    { from: "Microsoft Account", code: "662901", box: "live@inlooklive.com", ms: "21ms" },
+                    { from: "Telegram Code", code: "88412", box: "tg@inlooklive.com", ms: "16ms" },
+                    { from: "Vercel Auth", code: "305918", box: "build@inlooklive.com", ms: "28ms" },
+                    { from: "Binance Verify", code: "719402", box: "sec@inlooklive.com", ms: "34ms" },
+                    { from: "Hostinger Alert", code: "550192", box: "dns@inlooklive.com", ms: "20ms" },
+                  ].map((item, idx) => (
+                    <div
+                      key={`r3-${loopIdx}-${idx}`}
+                      className="flex items-center gap-3 px-4 py-2.5 bg-white/95 border border-red-200/80 rounded-xl shadow-sm min-w-[270px]"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center text-red-600 shrink-0">
+                        <KeyRound className="w-4 h-4" />
+                      </div>
+                      <div className="text-left min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-slate-800 truncate">{item.from}</span>
+                          <span className="text-[9px] font-mono text-emerald-600 font-semibold shrink-0">{item.ms}</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 mt-0.5">
+                          <span className="text-[10px] text-slate-400 font-mono truncate">{item.box}</span>
+                          <span className="text-[10px] font-mono font-bold text-red-600 bg-red-50 px-1.5 py-0.2 rounded">
+                            {item.code}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Soft White Readability Radial Glow Behind Hero Text */}
+        <div
+          aria-hidden="true"
+          className="absolute top-2 left-1/2 -translate-x-1/2 w-[92%] max-w-3xl h-[330px] bg-white/85 backdrop-blur-[2px] rounded-3xl shadow-[0_0_60px_30px_rgba(255,255,255,0.92)] pointer-events-none"
+        />
+
+        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-6">
           {/* Pill Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-red-50 border border-red-200/80 rounded-full text-xs font-semibold text-red-700 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-red-600" />
-            <span>Next-Gen Permanent Webmail &bull; Sub-100ms OTP Engine</span>
+            <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+            <span>Live Mail Stream Active &bull; Sub-100ms OTP Engine</span>
           </div>
 
           {/* Headline */}
@@ -231,10 +354,10 @@ export default function LandingPage() {
 
                 <Link
                   href="/mail"
-                  className="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm rounded-xl transition-all border border-slate-300/80 shadow-xs flex items-center gap-2"
+                  className="px-6 py-3.5 bg-white hover:bg-red-50 text-slate-800 font-bold text-xs sm:text-sm rounded-xl transition-all border border-red-200 shadow-xs flex items-center gap-2"
                 >
-                  <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
-                  <span>Explore Live Webmail Demo</span>
+                  <Zap className="w-4 h-4 text-red-600 fill-red-600" />
+                  <span>Open Live Webmail</span>
                 </Link>
               </>
             )}
@@ -262,7 +385,7 @@ export default function LandingPage() {
         </div>
 
         {/* 4. Live Interactive Hero UI Mockup */}
-        <div className="max-w-5xl mx-auto mt-12 bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden">
+        <div className="relative z-10 max-w-5xl mx-auto mt-12 bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden">
           {/* Top Window Bar */}
           <div className="h-[44px] bg-gradient-to-r from-red-600 to-rose-600 text-white flex items-center justify-between px-4">
             <div className="flex items-center gap-2">
