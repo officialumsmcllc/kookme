@@ -140,33 +140,6 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
                 </button>
               </div>
 
-              {/* Action Buttons: 1-Click Generate or Custom */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  onClick={onGenerateNew}
-                  className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-[#dc2626]/40 hover:border-[#dc2626] hover:bg-[#fef2f2] rounded-md transition-all text-[#dc2626] font-semibold text-xs text-center"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Generate Random Inbox</span>
-                </button>
-
-                <form onSubmit={handleCustomSubmit} className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={customInput}
-                    onChange={(e) => setCustomInput(e.target.value)}
-                    placeholder="custom@inlooklive.com"
-                    className="flex-1 px-3 py-2 border border-[#edebe9] rounded-md focus:outline-none focus:border-[#dc2626] text-xs"
-                  />
-                  <button
-                    type="submit"
-                    className="px-3 py-2 bg-[#201f1e] hover:bg-black text-white rounded-md font-semibold text-xs transition-colors shrink-0"
-                  >
-                    Add
-                  </button>
-                </form>
-              </div>
-
               {/* Available Inboxes List */}
               <div>
                 <h3 className="text-xs font-bold text-[#605e5c] uppercase tracking-wider mb-2">
