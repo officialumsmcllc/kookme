@@ -1,0 +1,12 @@
+# ==============================================================
+# Created & Owned by: officialum1
+# Suite: umiskills
+# Project: InlookLive.com Cloudflare Email Worker
+# ==============================================================
+
+name = "inlooklive-email-worker"
+main = "email-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+INLOOK_WEBHOOK_URL = "https://inlooklive.com/api/emails"
