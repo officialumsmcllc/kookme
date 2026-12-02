@@ -728,9 +728,18 @@ class MailStore {
       }
     }
 
-    const content = (data.bodyHtml || "") + " " + (data.bodyText || "") + " " + (data.subject || "");
-    const detectedOtp = data.otpCode || extractOtpCode(content);
-    const detectedLink = data.verificationLink || extractVerificationLink(content);
+    const plainFromHtml = (data.bodyHtml || "")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/#[0-9a-fA-F]{3,8}\b/g, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+    const detectedOtp =
+      data.otpCode ||
+      extractOtpCode(data.subject || "") ||
+      extractOtpCode(data.bodyText || "") ||
+      extractOtpCode(plainFromHtml);
+    const detectedLink = data.verificationLink || extractVerificationLink((data.bodyHtml || "") + " " + (data.bodyText || ""));
 
     const newEmail: Email = {
       id: "mail-" + Date.now() + "-" + Math.random().toString(36).substring(2, 7),

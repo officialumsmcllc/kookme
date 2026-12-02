@@ -293,9 +293,11 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
         {/* 5. Sandboxed HTML Body (Sanitized against Stored XSS) */}
         <div className="email-body-content text-sm text-[#201f1e] leading-relaxed pt-2">
           {email.bodyHtml ? (
-            <div
-              className="prose max-w-none"
-              dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(email.bodyHtml) }}
+            <iframe
+              title="Email Content"
+              sandbox="allow-same-origin"
+              className="w-full min-h-[460px] border border-[#edebe9] rounded-lg bg-white"
+              srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.5;color:#1e293b;background:#ffffff;margin:0;padding:12px;overflow-x:auto;}img{max-width:100%;height:auto;}table{max-width:100%;}</style></head><body>${sanitizeEmailHtml(email.bodyHtml)}</body></html>`}
             />
           ) : (
             <p className="whitespace-pre-wrap">{email.bodyText}</p>

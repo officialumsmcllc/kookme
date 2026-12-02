@@ -4,7 +4,7 @@
 # Project: InlookLive.com Cloudflare Email Worker
 # ==============================================================
 
-name = "inlooklive-email-worker"
+name = "inlook-inbound"
 main = "email-worker.js"
 compatibility_date = "2026-12-01"
 
