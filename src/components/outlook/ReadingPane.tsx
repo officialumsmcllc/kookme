@@ -297,7 +297,7 @@ export const ReadingPane: React.FC<ReadingPaneProps> = ({
               title="Email Content"
               sandbox="allow-same-origin"
               className="w-full min-h-[460px] border border-[#edebe9] rounded-lg bg-white"
-              srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#1e293b;background:#ffffff;margin:0;padding:16px;overflow-x:auto;}img{max-width:100%;height:auto;}table{width:100% !important;max-width:100% !important;}table,tbody,tr,td,th{background-color:#ffffff !important;color:#1e293b !important;border-color:#e2e8f0 !important;}</style></head><body>${sanitizeEmailHtml(email.bodyHtml)}</body></html>`}
+              srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#1e293b;background:#ffffff;margin:0;padding:16px;overflow-x:auto;}img{max-width:100%;height:auto;}table{width:100% !important;max-width:100% !important;border-collapse:collapse !important;}table,tbody,tr,td,th{background-color:#ffffff !important;color:#1e293b !important;border:0 !important;}</style></head><body>${sanitizeEmailHtml(email.bodyHtml)}</body></html>`}
             />
           ) : (
             <p className="whitespace-pre-wrap">{email.bodyText}</p>
