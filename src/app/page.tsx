@@ -126,6 +126,10 @@ export default function LandingPage() {
         {/* Center Nav Links */}
         <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
           <Link href="/mail" className="hover:text-red-600 transition-colors">Webmail</Link>
+          <Link href="/otp-tool" className="text-red-600 hover:text-red-700 font-bold flex items-center gap-1 transition-colors">
+            <Zap className="w-3.5 h-3.5 fill-red-600" />
+            <span>Auto OTP Tool</span>
+          </Link>
           <a href="#features" className="hover:text-red-600 transition-colors">Features</a>
           <Link href="/security" className="hover:text-red-600 transition-colors">Security</Link>
           <Link href="/api-docs" className="hover:text-red-600 transition-colors">API Docs</Link>
@@ -751,6 +755,7 @@ export default function LandingPage() {
             <h4 className="font-bold text-white text-[11px] uppercase tracking-wider">Product</h4>
             <ul className="space-y-1.5 text-[11px]">
               <li><Link href="/mail" className="hover:text-white">Webmail Client</Link></li>
+              <li><Link href="/otp-tool" className="hover:text-white text-red-400 font-semibold">Auto OTP Tool (No Login)</Link></li>
               {currentUser ? (
                 <>
                   <li><Link href="/mail" className="hover:text-white font-semibold text-red-400">Active: {currentUser.email}</Link></li>
