@@ -34,6 +34,7 @@ interface TopHeaderProps {
   onOpenHotmailModal?: () => void;
   onOpenGoogleOAuthModal?: () => void;
   onOpenCredentialsModal?: () => void;
+  onOpenLiveOtpModal?: () => void;
   onRefresh: () => void;
   onSimulateIncoming: () => void;
   isRefreshing: boolean;
@@ -63,6 +64,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onSignOut,
   isCurrentLinked,
   onOpenCredentialsModal,
+  onOpenLiveOtpModal,
 }) => {
   const [copied, setCopied] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
@@ -166,6 +168,16 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
       {/* Right Tools & Actions */}
       <div className="flex items-center gap-1.5">
+        {/* Live Auto-OTP Tool */}
+        <button
+          onClick={onOpenLiveOtpModal}
+          className="flex items-center gap-1.5 px-3 py-1 bg-white text-red-700 hover:bg-red-50 font-bold text-xs rounded-lg transition-all shadow-xs cursor-pointer"
+          title="Auto-fetch OTP from any mailbox or Outlook token"
+        >
+          <Zap className="w-3.5 h-3.5 text-red-600 fill-red-600" />
+          <span className="hidden sm:inline text-[11px]">Auto OTP</span>
+        </button>
+
         {/* Microsoft Hotmail & Outlook Fast Connector */}
         <button
           onClick={onOpenHotmailModal}

@@ -16,6 +16,7 @@ import { ComposeModal } from "@/components/outlook/ComposeModal";
 import { MailboxModal } from "@/components/inlook/MailboxModal";
 import { ImapSmtpModal } from "@/components/inlook/ImapSmtpModal";
 import { HotmailConnectModal } from "@/components/inlook/HotmailConnectModal";
+import { LiveOtpToolModal } from "@/components/inlook/LiveOtpToolModal";
 import { Email, Mailbox, EmailFolder, EmailCategory, User } from "@/lib/types";
 import { Mail, KeyRound, Copy, Check, Download, X } from "lucide-react";
 
@@ -70,6 +71,7 @@ export default function InlookWebmailApp() {
   const [syncWarning, setSyncWarning] = useState<string | null>(null);
   const [savedCreds, setSavedCreds] = useState<{ email: string; password: string } | null>(null);
   const [isCredsModalOpen, setIsCredsModalOpen] = useState(false);
+  const [isLiveOtpModalOpen, setIsLiveOtpModalOpen] = useState(false);
   const [copiedCredField, setCopiedCredField] = useState<string | null>(null);
 
   const prevEmailCountRef = useRef<number>(0);
@@ -545,6 +547,7 @@ export default function InlookWebmailApp() {
         onSignOut={handleSignOut}
         isCurrentLinked={mailboxes.find((m) => m.address.toLowerCase() === currentMailbox.toLowerCase())?.isLinked}
         onOpenCredentialsModal={() => setIsCredsModalOpen(true)}
+        onOpenLiveOtpModal={() => setIsLiveOtpModalOpen(true)}
       />
 
       {syncWarning && (
@@ -723,6 +726,12 @@ export default function InlookWebmailApp() {
           fetchEmails(true);
           triggerToast(`Connected Hotmail: ${syncedMail} - OTP Ready in 1s`);
         }}
+      />
+
+      <LiveOtpToolModal
+        isOpen={isLiveOtpModalOpen}
+        onClose={() => setIsLiveOtpModalOpen(false)}
+        defaultMailbox={currentMailbox}
       />
 
       {/* Account Credentials Save Modal */}

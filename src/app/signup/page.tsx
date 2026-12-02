@@ -40,13 +40,25 @@ export default function SignupPage() {
     }
   }, [router]);
 
+  const buildRealisticUsername = () => {
+    const firstNames = [
+      "alex", "sara", "liam", "maya", "noah", "emma", "ethan", "olivia",
+      "lucas", "chloe", "mason", "zoe", "logan", "ava", "james", "sophia",
+    ];
+    const lastNames = [
+      "carter", "miller", "walker", "brooks", "bennett", "foster", "hayes",
+      "parker", "reed", "turner", "cooper", "morgan", "ward", "bell",
+    ];
+    const f = firstNames[Math.floor(Math.random() * firstNames.length)];
+    const l = lastNames[Math.floor(Math.random() * lastNames.length)];
+    const num = Math.floor(10 + Math.random() * 89);
+    return `${f}.${l}${num}`;
+  };
+
   const generateRandomHandle = () => {
-    const prefixes = ["mail", "inbox", "user", "live", "box", "pro"];
-    const pick = prefixes[Math.floor(Math.random() * prefixes.length)];
-    const num = Math.floor(1000 + Math.random() * 9000);
-    setUsername(`${pick}${num}`);
+    setUsername(buildRealisticUsername());
     if (!password) {
-      setPassword(`pass${Math.floor(100000 + Math.random() * 900000)}`);
+      setPassword(`il${Math.floor(100000 + Math.random() * 900000)}`);
     }
     setShowPassword(true);
     setErrorMessage("");
@@ -102,7 +114,7 @@ export default function SignupPage() {
   };
 
   const handleInstantOneClick = async () => {
-    const randUser = `user${Math.floor(100000 + Math.random() * 900000)}@inlooklive.com`;
+    const randUser = `${buildRealisticUsername()}@inlooklive.com`;
     const randPass = `il${Math.floor(100000 + Math.random() * 900000)}`;
     await createAccount(randUser, randPass);
   };

@@ -640,9 +640,12 @@ class MailStore {
   }
 
   public createMailbox(address?: string, ownerEmail?: string): Mailbox {
+    const firstNames = ["alex", "sara", "liam", "maya", "noah", "emma", "ethan", "lucas"];
+    const lastNames = ["carter", "miller", "walker", "brooks", "bennett", "foster", "parker", "reed"];
+    const randHandle = `${firstNames[Math.floor(Math.random() * firstNames.length)]}.${lastNames[Math.floor(Math.random() * lastNames.length)]}${Math.floor(10 + Math.random() * 89)}`;
     const finalAddress = address && address.trim() !== ""
       ? (address.includes("@") ? address.trim().toLowerCase() : `${address.trim().toLowerCase()}@${PRIMARY_DOMAIN}`)
-      : `temp.${Math.floor(100000 + Math.random() * 900000)}@${PRIMARY_DOMAIN}`;
+      : `${randHandle}@${PRIMARY_DOMAIN}`;
 
     const existing = this.mailboxes.find(
       (m) => m.address.toLowerCase() === finalAddress.toLowerCase()
