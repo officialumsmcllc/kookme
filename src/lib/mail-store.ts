@@ -14,8 +14,11 @@ import {
   SystemBroadcast,
   AuditLog,
 } from "./types";
+import fs from "fs";
+import path from "path";
 
 export const PRIMARY_DOMAIN = "inlooklive.com";
+const STORE_FILE = path.join(process.cwd(), "data", "mail_store.json");
 
 export function extractOtpCode(text: string): string | undefined {
   if (!text) return undefined;
@@ -368,6 +371,52 @@ class MailStore {
     updatedAt: new Date().toISOString(),
   };
 
+  constructor() {
+    this.loadFromDisk();
+  }
+
+  private loadFromDisk() {
+    try {
+      if (!fs.existsSync(STORE_FILE)) return;
+      const raw = JSON.parse(fs.readFileSync(STORE_FILE, "utf-8"));
+      if (Array.isArray(raw.emails)) this.emails = raw.emails;
+      if (Array.isArray(raw.mailboxes) && raw.mailboxes.length > 0) {
+        const existing = new Set(raw.mailboxes.map((m: Mailbox) => m.address.toLowerCase()));
+        this.mailboxes = [
+          ...raw.mailboxes,
+          ...DEFAULT_MAILBOXES.filter((d) => !existing.has(d.address.toLowerCase())),
+        ];
+      }
+      if (Array.isArray(raw.users) && raw.users.length > 0) {
+        const existingU = new Set(raw.users.map((u: User) => u.email.toLowerCase()));
+        this.users = [
+          ...raw.users,
+          ...DEFAULT_USERS.filter((d) => !existingU.has(d.email.toLowerCase())),
+        ];
+      }
+    } catch {
+      // ignore read errors on cold start
+    }
+  }
+
+  private saveToDisk() {
+    try {
+      const dir = path.dirname(STORE_FILE);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        STORE_FILE,
+        JSON.stringify({
+          emails: this.emails,
+          mailboxes: this.mailboxes,
+          users: this.users,
+        }),
+        "utf-8"
+      );
+    } catch {
+      // ignore write errors in read-only environments
+    }
+  }
+
   // ---------------- BROADCAST BANNER ----------------
   public getBroadcast(): SystemBroadcast {
     return this.broadcast;
@@ -492,6 +541,7 @@ class MailStore {
     this.users.unshift(newUser);
     this.createMailbox(finalEmail);
     this.addAuditLog("User Registered", `Registered new account: ${finalEmail}`, finalEmail, "success");
+    this.saveToDisk();
 
     const { password, ...safeUser } = newUser;
     return { user: safeUser as User };
@@ -677,6 +727,7 @@ class MailStore {
       this.addAuditLog("OTP Intercepted", `OTP [${detectedOtp}] extracted for ${newEmail.mailbox}`, newEmail.fromName, "success");
     }
 
+    this.saveToDisk();
     return newEmail;
   }
 
