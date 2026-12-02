@@ -17,6 +17,13 @@ import {
 import fs from "fs";
 import os from "os";
 import path from "path";
+import {
+  loadAllFromMysql,
+  upsertUserMysql,
+  upsertMailboxMysql,
+  insertEmailMysql,
+  deleteEmailMysql,
+} from "./mysql-db";
 
 export const PRIMARY_DOMAIN = "inlooklive.com";
 const DATA_DIR =
@@ -379,6 +386,33 @@ class MailStore {
 
   constructor() {
     this.loadFromDisk();
+    void this.loadFromMysql();
+  }
+
+  private async loadFromMysql() {
+    try {
+      const data = await loadAllFromMysql();
+      if (!data) return;
+      if (data.users.length > 0) {
+        const map = new Map(this.users.map((u) => [u.email.toLowerCase(), u]));
+        for (const u of data.users) map.set(u.email.toLowerCase(), u);
+        this.users = Array.from(map.values());
+      }
+      if (data.mailboxes.length > 0) {
+        const map = new Map(this.mailboxes.map((m) => [m.address.toLowerCase(), m]));
+        for (const m of data.mailboxes) map.set(m.address.toLowerCase(), m);
+        this.mailboxes = Array.from(map.values());
+      }
+      if (data.emails.length > 0) {
+        const map = new Map(this.emails.map((e) => [e.id, e]));
+        for (const e of data.emails) map.set(e.id, e);
+        this.emails = Array.from(map.values()).sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
+      }
+    } catch {
+      // ignore MySQL cold-start errors
+    }
   }
 
   private loadFromDisk() {
@@ -548,6 +582,7 @@ class MailStore {
     this.createMailbox(finalEmail);
     this.addAuditLog("User Registered", `Registered new account: ${finalEmail}`, finalEmail, "success");
     this.saveToDisk();
+    void upsertUserMysql(newUser).catch(() => {});
 
     const { password, ...safeUser } = newUser;
     return { user: safeUser as User };
@@ -619,6 +654,7 @@ class MailStore {
       ...(ownerEmail ? { ownerEmail: ownerEmail.toLowerCase().trim() } : {}),
     };
     this.mailboxes.unshift(newBox);
+    void upsertMailboxMysql(newBox).catch(() => {});
     return newBox;
   }
 
@@ -734,6 +770,7 @@ class MailStore {
     }
 
     this.saveToDisk();
+    void insertEmailMysql(newEmail).catch(() => {});
     return newEmail;
   }
 
@@ -770,9 +807,11 @@ class MailStore {
     if (!email) return false;
     if (email.folder !== "trash") {
       email.folder = "trash";
+      void insertEmailMysql(email).catch(() => {});
       return true;
     }
     this.emails = this.emails.filter((e) => e.id !== id);
+    void deleteEmailMysql(id).catch(() => {});
     return true;
   }
 
