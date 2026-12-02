@@ -1,0 +1,140 @@
+/* ==============================================================
+ * Created & Owned by: officialum1
+ * Suite: umiskills
+ * Project: InlookLive.com (Microsoft OAuth2 Device Code Token Generator)
+ * ============================================================== */
+
+import { NextRequest, NextResponse } from "next/server";
+import { DEFAULT_MICROSOFT_CLIENT_ID, syncHotmailAccount } from "@/lib/hotmail-sync";
+
+const DEVICE_CODE_URL = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
+const TOKEN_URL = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
+const SCOPE = "https://graph.microsoft.com/Mail.Read User.Read offline_access";
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json().catch(() => ({}));
+    const action = body.action || "start";
+
+    if (action === "start") {
+      const res = await fetch(DEVICE_CODE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: DEFAULT_MICROSOFT_CLIENT_ID,
+          scope: SCOPE,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.device_code || !data.user_code) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: data.error_description || data.error || "Failed to start Microsoft Device Code flow",
+          },
+          { status: 400 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        deviceCode: data.device_code,
+        userCode: data.user_code,
+        verificationUri: data.verification_uri || "https://microsoft.com/devicelogin",
+        expiresIn: data.expires_in || 900,
+        interval: data.interval || 5,
+      });
+    }
+
+    if (action === "poll") {
+      const deviceCode = (body.deviceCode || "").trim();
+      if (!deviceCode) {
+        return NextResponse.json(
+          { success: false, error: "deviceCode is required for polling" },
+          { status: 400 }
+        );
+      }
+
+      const tokenRes = await fetch(TOKEN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: DEFAULT_MICROSOFT_CLIENT_ID,
+          grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+          device_code: deviceCode,
+        }),
+      });
+
+      const tokenData = await tokenRes.json();
+
+      if (tokenData.error === "authorization_pending" || tokenData.error === "slow_down") {
+        return NextResponse.json({
+          success: true,
+          status: "pending",
+        });
+      }
+
+      if (!tokenRes.ok || !tokenData.refresh_token || !tokenData.access_token) {
+        return NextResponse.json(
+          {
+            success: false,
+            status: "failed",
+            error: tokenData.error_description || tokenData.error || "Microsoft authorization failed or expired",
+          },
+          { status: 400 }
+        );
+      }
+
+      // Fetch user's Outlook/Hotmail email from Microsoft Graph /me
+      let detectedEmail = (body.email || "").trim().toLowerCase();
+      try {
+        const meRes = await fetch("https://graph.microsoft.com/v1.0/me", {
+          headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        });
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          const graphEmail = meData.mail || meData.userPrincipalName || "";
+          if (graphEmail) {
+            detectedEmail = graphEmail.trim().toLowerCase();
+          }
+        }
+      } catch {
+        // Fallback to provided email if /me fails
+      }
+
+      if (!detectedEmail) {
+        return NextResponse.json({
+          success: true,
+          status: "authorized",
+          email: "",
+          refreshToken: tokenData.refresh_token,
+          message: "Token generated! Enter your Outlook email to finish linking.",
+        });
+      }
+
+      // Persist & pull initial live messages into InlookLive
+      const syncRes = await syncHotmailAccount({
+        email: detectedEmail,
+        refreshToken: tokenData.refresh_token,
+      });
+
+      return NextResponse.json({
+        success: true,
+        status: "authorized",
+        email: detectedEmail,
+        refreshToken: tokenData.refresh_token,
+        latestOtp: syncRes.latestOtp,
+        syncedCount: syncRes.syncedCount,
+        message: syncRes.message,
+      });
+    }
+
+    return NextResponse.json({ success: false, error: "Invalid action" }, { status: 400 });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, error: error.message || "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
