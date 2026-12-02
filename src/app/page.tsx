@@ -124,16 +124,17 @@ export default function LandingPage() {
         </Link>
 
         {/* Center Nav Links */}
-        <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-600">
+        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+          <Link href="/mail" className="hover:text-red-600 transition-colors">Webmail</Link>
           <a href="#features" className="hover:text-red-600 transition-colors">Features</a>
           <Link href="/security" className="hover:text-red-600 transition-colors">Security</Link>
-          <a href="#comparison" className="hover:text-red-600 transition-colors">Comparison</a>
           <Link href="/api-docs" className="hover:text-red-600 transition-colors">API Docs</Link>
           <Link href="/status" className="hover:text-red-600 transition-colors flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>Status</span>
           </Link>
-          <a href="#faq" className="hover:text-red-600 transition-colors">FAQ</a>
+          <Link href="/privacy" className="hover:text-red-600 transition-colors">Privacy</Link>
+          <Link href="/terms" className="hover:text-red-600 transition-colors">Terms</Link>
         </nav>
 
         {/* Right Action CTAs */}
