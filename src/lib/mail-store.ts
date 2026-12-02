@@ -15,10 +15,16 @@ import {
   AuditLog,
 } from "./types";
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 export const PRIMARY_DOMAIN = "inlooklive.com";
-const STORE_FILE = path.join(process.cwd(), "data", "mail_store.json");
+const DATA_DIR =
+  process.env.INLOOK_DATA_DIR ||
+  (process.cwd().includes("hbuilds")
+    ? path.join(os.homedir(), ".inlooklive_data")
+    : path.join(process.cwd(), "data"));
+const STORE_FILE = path.join(DATA_DIR, "mail_store.json");
 
 export function extractOtpCode(text: string): string | undefined {
   if (!text) return undefined;
