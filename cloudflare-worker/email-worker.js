@@ -84,8 +84,14 @@ function extractBodyParts(rawEmail) {
     const encoding = cteMatch ? cteMatch[1].trim().toLowerCase() : "";
 
     let decoded = pBody;
-    if (encoding === "base64") decoded = decodeBase64Utf8(pBody);
-    else if (encoding === "quoted-printable") decoded = decodeQuotedPrintable(pBody);
+    if (encoding === "base64") {
+      decoded = decodeBase64Utf8(pBody);
+    } else if (
+      encoding === "quoted-printable" ||
+      /=3D|=E2=80=|=[0-9A-F]{2}/i.test(pBody)
+    ) {
+      decoded = decodeQuotedPrintable(pBody);
+    }
 
     if (/Content-Type:\s*text\/html/i.test(pHeaders) && !html) {
       html = decoded;
