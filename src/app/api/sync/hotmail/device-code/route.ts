@@ -38,8 +38,7 @@ export async function POST(request: NextRequest) {
       }
 
       const verificationUri = data.verification_uri || "https://microsoft.com/devicelogin";
-      const verificationUriComplete =
-        data.verification_uri_complete || `${verificationUri}?otc=${encodeURIComponent(data.user_code)}`;
+      const verificationUriComplete = data.verification_uri_complete || verificationUri;
 
       return NextResponse.json({
         success: true,
