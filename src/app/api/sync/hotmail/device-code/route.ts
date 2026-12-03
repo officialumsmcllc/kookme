@@ -37,11 +37,16 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const verificationUri = data.verification_uri || "https://microsoft.com/devicelogin";
+      const verificationUriComplete =
+        data.verification_uri_complete || `${verificationUri}?otc=${encodeURIComponent(data.user_code)}`;
+
       return NextResponse.json({
         success: true,
         deviceCode: data.device_code,
         userCode: data.user_code,
-        verificationUri: data.verification_uri || "https://microsoft.com/devicelogin",
+        verificationUri,
+        verificationUriComplete,
         expiresIn: data.expires_in || 900,
         interval: data.interval || 5,
       });

@@ -126,9 +126,17 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
         deviceCode: data.deviceCode,
         userCode: data.userCode,
         verificationUri: data.verificationUri,
-        interval: Math.max(data.interval || 5, 4),
+        verificationUriComplete: data.verificationUriComplete || data.verificationUri,
+        interval: 2,
       };
       setDeviceData(info);
+      try {
+        navigator.clipboard?.writeText(data.userCode).catch(() => {});
+        setCopiedField("userCode");
+        setTimeout(() => setCopiedField(null), 3000);
+      } catch {
+        // ignore clipboard permission errors
+      }
 
       // Poll Microsoft OAuth until user completes login
       pollTimerRef.current = setInterval(async () => {
@@ -386,18 +394,24 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                   </div>
 
                   <div className="text-[11px] text-slate-600">
-                    Step 2: Paste the code on Microsoft&apos;s page and sign in to your Outlook account:
+                    Code auto-copied! Click below to open Microsoft Login (pre-filled or press Ctrl+V):
                   </div>
 
-                  <a
-                    href={deviceData.verificationUri}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 bg-slate-900 hover:bg-black text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      copyText(deviceData.userCode, "userCode");
+                      window.open(
+                        (deviceData as any).verificationUriComplete || deviceData.verificationUri,
+                        "_blank",
+                        "noopener,noreferrer"
+                      );
+                    }}
+                    className="w-full py-2.5 bg-slate-900 hover:bg-black text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <span>Open Microsoft Login</span>
+                    <span>Copy Code &amp; Open Microsoft Login</span>
                     <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  </button>
                 </div>
               )}
 
