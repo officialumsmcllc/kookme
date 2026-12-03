@@ -113,20 +113,30 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Persist & pull initial live messages into InlookLive
-      const syncRes = await syncHotmailAccount({
-        email: detectedEmail,
-        refreshToken: tokenData.refresh_token,
-      });
+      // Persist & pull initial live messages into InlookLive (never block returning the token if sync fails)
+      let latestOtp: string | undefined;
+      let syncedCount = 0;
+      let syncMessage = "Token generated & Outlook connected!";
+      try {
+        const syncRes = await syncHotmailAccount({
+          email: detectedEmail,
+          refreshToken: tokenData.refresh_token,
+        });
+        latestOtp = syncRes.latestOtp;
+        syncedCount = syncRes.syncedCount;
+        syncMessage = syncRes.message;
+      } catch (syncErr: any) {
+        syncMessage = `Token generated! (Initial sync note: ${syncErr?.message || "ready"})`;
+      }
 
       return NextResponse.json({
         success: true,
         status: "authorized",
         email: detectedEmail,
         refreshToken: tokenData.refresh_token,
-        latestOtp: syncRes.latestOtp,
-        syncedCount: syncRes.syncedCount,
-        message: syncRes.message,
+        latestOtp,
+        syncedCount,
+        message: syncMessage,
       });
     }
 

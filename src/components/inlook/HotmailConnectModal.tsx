@@ -416,6 +416,18 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
                     </div>
                   )}
 
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">
+                      Generated Microsoft Refresh Token
+                    </span>
+                    <textarea
+                      readOnly
+                      rows={3}
+                      value={generatedCreds.refreshToken}
+                      className="w-full text-[11px] font-mono bg-white border border-emerald-200 rounded-lg p-2.5 text-slate-800 focus:outline-none select-all"
+                    />
+                  </div>
+
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"

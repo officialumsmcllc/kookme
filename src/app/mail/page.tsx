@@ -241,7 +241,7 @@ export default function InlookWebmailApp() {
   useEffect(() => {
     const timer = setInterval(() => {
       fetchEmails(false);
-    }, 8000);
+    }, 2000);
     return () => clearInterval(timer);
   }, [fetchEmails]);
 
