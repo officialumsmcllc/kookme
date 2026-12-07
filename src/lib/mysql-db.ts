@@ -98,6 +98,21 @@ export async function ensureMysqlTables(): Promise<void> {
           last_sync_time BIGINT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS inlook_settings (
+          setting_key VARCHAR(128) PRIMARY KEY,
+          setting_value LONGTEXT NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS inlook_audit_logs (
+          id VARCHAR(64) PRIMARY KEY,
+          action VARCHAR(128) NOT NULL,
+          details TEXT NOT NULL,
+          actor VARCHAR(255) NOT NULL,
+          timestamp VARCHAR(64) NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
     })();
   }
   await globalThis.__inlook_mysql_init__;
@@ -260,6 +275,56 @@ export async function loadLinkedAccountsMysql(): Promise<
     addedAt: r.added_at || undefined,
     lastSyncTime: r.last_sync_time ? Number(r.last_sync_time) : undefined,
   }));
+}
+
+export async function upsertSettingMysql(key: string, value: any): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  await ensureMysqlTables();
+  await pool.query(
+    `INSERT INTO inlook_settings (setting_key, setting_value) VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+    [key, JSON.stringify(value)]
+  );
+}
+
+export async function getSettingMysql<T = any>(key: string): Promise<T | null> {
+  const pool = getPool();
+  if (!pool) return null;
+  await ensureMysqlTables();
+  const [rows]: any = await pool.query("SELECT setting_value FROM inlook_settings WHERE setting_key = ?", [key]);
+  if (!rows || rows.length === 0) return null;
+  try {
+    return JSON.parse(rows[0].setting_value) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function insertAuditLogMysql(log: {
+  id: string;
+  action: string;
+  details: string;
+  actor: string;
+  timestamp: string;
+}): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  await ensureMysqlTables();
+  await pool.query(
+    `INSERT IGNORE INTO inlook_audit_logs (id, action, details, actor, timestamp) VALUES (?, ?, ?, ?, ?)`,
+    [log.id, log.action, log.details, log.actor, log.timestamp]
+  );
+}
+
+export async function loadAuditLogsMysql(): Promise<
+  { id: string; action: string; details: string; actor: string; timestamp: string }[]
+> {
+  const pool = getPool();
+  if (!pool) return [];
+  await ensureMysqlTables();
+  const [rows]: any = await pool.query("SELECT * FROM inlook_audit_logs ORDER BY timestamp DESC LIMIT 200");
+  return rows || [];
 }
 
 export async function upsertLinkedAccountMysql(acc: {

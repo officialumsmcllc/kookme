@@ -18,6 +18,9 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import {
+  isMysqlEnabled,
+  upsertSettingMysql,
+  insertAuditLogMysql,
   loadAllFromMysql,
   upsertUserMysql,
   upsertMailboxMysql,
@@ -469,6 +472,7 @@ class MailStore {
       type,
       updatedAt: new Date().toISOString(),
     };
+    upsertSettingMysql("broadcast", this.broadcast).catch(() => {});
     this.addAuditLog("Broadcast Update", `Banner updated: ${message.slice(0, 50)}...`, "admin@inlooklive.com");
     return this.broadcast;
   }
