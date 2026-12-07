@@ -123,6 +123,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, analytics });
     }
 
+    if (type === "security_config") {
+      const apiKeys = (await getSettingMysql<any[]>("api_keys")) || [];
+      const blockedIps = (await getSettingMysql<string[]>("blocked_ips")) || [];
+      return NextResponse.json({ success: true, apiKeys, blockedIps });
+    }
+
     return NextResponse.json({ success: false, error: "Invalid type" }, { status: 400 });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -235,6 +241,49 @@ export async function POST(request: NextRequest) {
         else failed++;
       }
       return NextResponse.json({ success: true, total: accounts.length, refreshed, failed });
+    }
+
+    if (action === "create_api_key") {
+      const label = (body.label || "Bot Key").trim();
+      const apiKeys = (await getSettingMysql<any[]>("api_keys")) || [];
+      const newKey = {
+        id: `key_${Date.now()}`,
+        label,
+        key: `inlook_live_${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 10)}`,
+        createdAt: new Date().toISOString(),
+      };
+      apiKeys.unshift(newKey);
+      await upsertSettingMysql("api_keys", apiKeys);
+      mailStore.addAuditLog("API Key Created", `Created API key: ${label}`, "admin@inlooklive.com");
+      return NextResponse.json({ success: true, apiKey: newKey });
+    }
+
+    if (action === "revoke_api_key") {
+      const keyId = body.keyId;
+      const apiKeys = ((await getSettingMysql<any[]>("api_keys")) || []).filter((k) => k.id !== keyId);
+      await upsertSettingMysql("api_keys", apiKeys);
+      mailStore.addAuditLog("API Key Revoked", `Revoked API key ${keyId}`, "admin@inlooklive.com");
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "block_ip") {
+      const ip = (body.ip || "").trim();
+      if (!ip) return NextResponse.json({ success: false, error: "IP is required" }, { status: 400 });
+      const blockedIps = (await getSettingMysql<string[]>("blocked_ips")) || [];
+      if (!blockedIps.includes(ip)) {
+        blockedIps.unshift(ip);
+        await upsertSettingMysql("blocked_ips", blockedIps);
+        mailStore.addAuditLog("IP Blocked", `Blocked IP ${ip}`, "admin@inlooklive.com");
+      }
+      return NextResponse.json({ success: true, blockedIps });
+    }
+
+    if (action === "unblock_ip") {
+      const ip = (body.ip || "").trim();
+      const blockedIps = ((await getSettingMysql<string[]>("blocked_ips")) || []).filter((x) => x !== ip);
+      await upsertSettingMysql("blocked_ips", blockedIps);
+      mailStore.addAuditLog("IP Unblocked", `Unblocked IP ${ip}`, "admin@inlooklive.com");
+      return NextResponse.json({ success: true, blockedIps });
     }
 
     return NextResponse.json({ success: false, error: "Unknown action" }, { status: 400 });

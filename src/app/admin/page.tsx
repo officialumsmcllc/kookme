@@ -93,6 +93,10 @@ export default function AdminPage() {
   }>({ totalViews: 0, todayViews: 0, liveVisitors: 0, topPages: [] });
   const [newAdminPass, setNewAdminPass] = useState<string>("");
   const [selectedAdminEmail, setSelectedAdminEmail] = useState<Email | null>(null);
+  const [apiKeys, setApiKeys] = useState<{ id: string; label: string; key: string; createdAt: string }[]>([]);
+  const [newKeyLabel, setNewKeyLabel] = useState<string>("");
+  const [blockedIps, setBlockedIps] = useState<string[]>([]);
+  const [newBlockIp, setNewBlockIp] = useState<string>("");
   const [broadcast, setBroadcast] = useState<SystemBroadcast>({
     active: true,
     message: "",
@@ -191,7 +195,7 @@ export default function AdminPage() {
         (typeof window !== "undefined" && sessionStorage.getItem("inlook_admin_token")) ||
         "inlook_sentinel_master_auth";
       const headers = { "x-inlook-admin-token": activeToken };
-      const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes, analyticsRes] = await Promise.all([
+      const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes, analyticsRes, secRes] = await Promise.all([
         fetch("/api/admin?type=stats", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=users", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=mailboxes", { headers }).then((r) => r.json()),
@@ -200,6 +204,7 @@ export default function AdminPage() {
         fetch("/api/admin?type=audit_logs", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=linked_accounts", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=analytics", { headers }).then((r) => r.json()),
+        fetch("/api/admin?type=security_config", { headers }).then((r) => r.json()),
       ]);
 
       if (statsRes.success) setStats(statsRes.stats);
@@ -215,6 +220,10 @@ export default function AdminPage() {
       if (auditRes.success) setAuditLogs(auditRes.logs);
       if (linkedRes.success) setLinkedAccounts(linkedRes.accounts || []);
       if (analyticsRes.success && analyticsRes.analytics) setAnalytics(analyticsRes.analytics);
+      if (secRes.success) {
+        setApiKeys(secRes.apiKeys || []);
+        setBlockedIps(secRes.blockedIps || []);
+      }
     } catch {
       // ignore
     } finally {
@@ -1378,6 +1387,16 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-1">
                           <button
+                            onClick={() => {
+                              localStorage.setItem("inlook_user", JSON.stringify(u));
+                              window.open("/mail", "_blank", "noopener,noreferrer");
+                            }}
+                            className="p-1.5 hover:bg-slate-100 rounded-md text-slate-600"
+                            title="View user inbox"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+                          <button
                             onClick={async () => {
                               const np = window.prompt(`Enter new password for ${u.email} (min 4 chars):`);
                               if (!np || np.trim().length < 4) return;
@@ -1847,6 +1866,61 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
           {/* TAB 6: SECURITY AUDIT TRAIL */}
           {activeTab === "audit" && (
             <div className="space-y-4 max-w-6xl">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+                <h2 className="text-sm font-bold text-slate-900">IP Blocklist &amp; Rate-Limit Shield</h2>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newBlockIp}
+                    onChange={(e) => setNewBlockIp(e.target.value)}
+                    placeholder="Enter IP address to block (e.g. 192.168.1.50)"
+                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                  <button
+                    onClick={async () => {
+                      if (!newBlockIp.trim()) return;
+                      const res = await fetch("/api/admin", {
+                        method: "POST",
+                        headers: ADMIN_HEADERS,
+                        body: JSON.stringify({ action: "block_ip", ip: newBlockIp.trim() }),
+                      }).then((r) => r.json());
+                      if (res.success) {
+                        setBlockedIps(res.blockedIps || []);
+                        setNewBlockIp("");
+                        showToast("IP blocked in MySQL!");
+                      }
+                    }}
+                    className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold cursor-pointer"
+                  >
+                    Block IP
+                  </button>
+                </div>
+                {blockedIps.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {blockedIps.map((ip) => (
+                      <span
+                        key={ip}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-md text-xs font-mono"
+                      >
+                        {ip}
+                        <button
+                          onClick={async () => {
+                            const res = await fetch("/api/admin", {
+                              method: "POST",
+                              headers: ADMIN_HEADERS,
+                              body: JSON.stringify({ action: "unblock_ip", ip }),
+                            }).then((r) => r.json());
+                            if (res.success) setBlockedIps(res.blockedIps || []);
+                          }}
+                          className="text-rose-500 hover:text-rose-900 font-bold cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div>
                 <h1 className="text-xl font-bold text-slate-900">Security Audit Trail</h1>
                 <p className="text-xs text-slate-500">
@@ -1970,6 +2044,61 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
           {/* TAB 8: DEVELOPER & BOT API */}
           {activeTab === "api" && (
             <div className="space-y-4 max-w-4xl">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+                <h2 className="text-sm font-bold text-slate-900">API Key Manager (MySQL Persisted)</h2>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newKeyLabel}
+                    onChange={(e) => setNewKeyLabel(e.target.value)}
+                    placeholder="Key label (e.g. Python OTP Bot)"
+                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                  <button
+                    onClick={async () => {
+                      const res = await fetch("/api/admin", {
+                        method: "POST",
+                        headers: ADMIN_HEADERS,
+                        body: JSON.stringify({ action: "create_api_key", label: newKeyLabel.trim() || "Bot Key" }),
+                      }).then((r) => r.json());
+                      if (res.success && res.apiKey) {
+                        setApiKeys((prev) => [res.apiKey, ...prev]);
+                        setNewKeyLabel("");
+                        showToast("New API Key generated!");
+                      }
+                    }}
+                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold cursor-pointer"
+                  >
+                    Generate API Key
+                  </button>
+                </div>
+                {apiKeys.length > 0 && (
+                  <div className="space-y-2 pt-2">
+                    {apiKeys.map((k) => (
+                      <div key={k.id} className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                        <div>
+                          <span className="font-bold text-slate-900 mr-2">{k.label}</span>
+                          <code className="font-mono text-slate-600 select-all">{k.key}</code>
+                        </div>
+                        <button
+                          onClick={async () => {
+                            await fetch("/api/admin", {
+                              method: "POST",
+                              headers: ADMIN_HEADERS,
+                              body: JSON.stringify({ action: "revoke_api_key", keyId: k.id }),
+                            });
+                            setApiKeys((prev) => prev.filter((x) => x.id !== k.id));
+                            showToast("API Key revoked");
+                          }}
+                          className="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded font-semibold cursor-pointer"
+                        >
+                          Revoke
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div>
                 <h1 className="text-xl font-bold text-slate-900">Developer &amp; Automation APIs</h1>
                 <p className="text-xs text-slate-500">
