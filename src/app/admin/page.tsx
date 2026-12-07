@@ -97,6 +97,8 @@ export default function AdminPage() {
   const [newKeyLabel, setNewKeyLabel] = useState<string>("");
   const [blockedIps, setBlockedIps] = useState<string[]>([]);
   const [newBlockIp, setNewBlockIp] = useState<string>("");
+  const [userSearch, setUserSearch] = useState<string>("");
+  const [tokenFilter, setTokenFilter] = useState<string>("all");
   const [broadcast, setBroadcast] = useState<SystemBroadcast>({
     active: true,
     message: "",
@@ -1314,21 +1316,30 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
 
           {/* TAB 2: USERS & MAILBOXES */}
           {activeTab === "users" && (
-            <div className="space-y-4 max-w-6xl">
-              <div className="flex items-center justify-between">
+            <div className="space-y-4 max-w-6xl mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">Users &amp; Accounts</h1>
                   <p className="text-xs text-slate-500">
                     Manage accounts, roles, and private inboxes on InlookLive.com
                   </p>
                 </div>
-                <button
-                  onClick={() => setIsAddBoxOpen(true)}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Mailbox</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder="Search user or email..."
+                    className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 w-52 focus:outline-none focus:border-red-500"
+                  />
+                  <button
+                    onClick={() => setIsAddBoxOpen(true)}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Mailbox</span>
+                  </button>
+                </div>
               </div>
 
               <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -1345,7 +1356,14 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {users.map((u) => (
+                    {users
+                      .filter(
+                        (u) =>
+                          !userSearch.trim() ||
+                          u.email.toLowerCase().includes(userSearch.toLowerCase()) ||
+                          (u.name || "").toLowerCase().includes(userSearch.toLowerCase())
+                      )
+                      .map((u) => (
                       <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
                         <td className="py-3.5 px-4 font-bold text-slate-900">{u.name}</td>
                         <td className="py-3.5 px-4 font-mono text-red-600 font-medium">{u.email}</td>
@@ -1544,37 +1562,49 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
 
           {/* TAB 4: BULK MAILBOX GENERATOR & EXPORTER */}
           {activeTab === "tokens" && (
-            <div className="space-y-6 animate-in fade-in duration-300">
-              <div className="flex items-center justify-between">
+            <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-300">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-bold text-slate-900">Connected Hotmail / Outlook Tokens</h2>
                   <p className="text-xs text-slate-500">
                     Monitor linked OAuth2 accounts and keep refresh tokens active &amp; synced.
                   </p>
                 </div>
-                <button
-                  onClick={async () => {
-                    setRefreshingTokenEmail("__ALL__");
-                    try {
-                      const res = await fetch("/api/admin", {
-                        method: "POST",
-                        headers: ADMIN_HEADERS,
-                        body: JSON.stringify({ action: "refresh_all_linked" }),
-                      }).then((r) => r.json());
-                      if (res.success) {
-                        showToast(`Refreshed ${res.refreshed}/${res.total} tokens`);
-                        fetchData();
+                <div className="flex items-center gap-2">
+                  <select
+                    value={tokenFilter}
+                    onChange={(e) => setTokenFilter(e.target.value)}
+                    className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="connected">Connected</option>
+                    <option value="needs_token">Needs Token</option>
+                    <option value="error">Error</option>
+                  </select>
+                  <button
+                    onClick={async () => {
+                      setRefreshingTokenEmail("__ALL__");
+                      try {
+                        const res = await fetch("/api/admin", {
+                          method: "POST",
+                          headers: ADMIN_HEADERS,
+                          body: JSON.stringify({ action: "refresh_all_linked" }),
+                        }).then((r) => r.json());
+                        if (res.success) {
+                          showToast(`Refreshed ${res.refreshed}/${res.total} tokens`);
+                          fetchData();
+                        }
+                      } finally {
+                        setRefreshingTokenEmail(null);
                       }
-                    } finally {
-                      setRefreshingTokenEmail(null);
-                    }
-                  }}
-                  disabled={refreshingTokenEmail === "__ALL__"}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshingTokenEmail === "__ALL__" ? "animate-spin" : ""}`} />
-                  <span>Refresh All Tokens</span>
-                </button>
+                    }}
+                    disabled={refreshingTokenEmail === "__ALL__"}
+                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${refreshingTokenEmail === "__ALL__" ? "animate-spin" : ""}`} />
+                    <span>Refresh All Tokens</span>
+                  </button>
+                </div>
               </div>
 
               <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
@@ -1596,7 +1626,9 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                         </td>
                       </tr>
                     ) : (
-                      linkedAccounts.map((acc) => (
+                      linkedAccounts
+                        .filter((acc) => tokenFilter === "all" || acc.status === tokenFilter)
+                      .map((acc) => (
                         <tr key={acc.email} className="hover:bg-slate-50/60">
                           <td className="py-3 px-4 font-semibold text-slate-900">{acc.email}</td>
                           <td className="py-3 px-4">
