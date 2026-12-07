@@ -85,6 +85,13 @@ export default function AdminPage() {
     { email: string; status: string; hasToken: boolean; tokenPreview: string; lastSyncedAt: string | null; error: string | null }[]
   >([]);
   const [refreshingTokenEmail, setRefreshingTokenEmail] = useState<string | null>(null);
+  const [analytics, setAnalytics] = useState<{
+    totalViews: number;
+    todayViews: number;
+    liveVisitors: number;
+    topPages: { path: string; views: number }[];
+  }>({ totalViews: 0, todayViews: 0, liveVisitors: 0, topPages: [] });
+  const [newAdminPass, setNewAdminPass] = useState<string>("");
   const [broadcast, setBroadcast] = useState<SystemBroadcast>({
     active: true,
     message: "",
@@ -177,7 +184,7 @@ export default function AdminPage() {
     setIsRefreshing(true);
     try {
       const headers = { "x-inlook-admin-token": "inlook_sentinel_master_auth" };
-      const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes] = await Promise.all([
+      const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes, analyticsRes] = await Promise.all([
         fetch("/api/admin?type=stats", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=users", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=mailboxes", { headers }).then((r) => r.json()),
@@ -185,6 +192,7 @@ export default function AdminPage() {
         fetch("/api/admin?type=broadcast", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=audit_logs", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=linked_accounts", { headers }).then((r) => r.json()),
+        fetch("/api/admin?type=analytics", { headers }).then((r) => r.json()),
       ]);
 
       if (statsRes.success) setStats(statsRes.stats);
@@ -199,6 +207,7 @@ export default function AdminPage() {
       }
       if (auditRes.success) setAuditLogs(auditRes.logs);
       if (linkedRes.success) setLinkedAccounts(linkedRes.accounts || []);
+      if (analyticsRes.success && analyticsRes.analytics) setAnalytics(analyticsRes.analytics);
     } catch {
       // ignore
     } finally {
@@ -936,6 +945,81 @@ export default function AdminPage() {
           )}
 
           {/* TAB: SEO & GOOGLE RANK COMMAND CENTER */}
+              {/* Real-Time Traffic & Admin Password */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-slate-900">Real-Time Traffic &amp; Telemetry</h3>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                      {analytics.liveVisitors} Live Now
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                      <div className="text-lg font-black text-slate-900">{analytics.totalViews}</div>
+                      <div className="text-[10px] text-slate-500 font-semibold uppercase">Total Views</div>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                      <div className="text-lg font-black text-red-600">{analytics.todayViews}</div>
+                      <div className="text-[10px] text-slate-500 font-semibold uppercase">Today</div>
+                    </div>
+                    <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                      <div className="text-lg font-black text-emerald-600">{analytics.liveVisitors}</div>
+                      <div className="text-[10px] text-slate-500 font-semibold uppercase">Active (5m)</div>
+                    </div>
+                  </div>
+                  {analytics.topPages.length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      <div className="text-[11px] font-semibold text-slate-500">Top Pages</div>
+                      {analytics.topPages.map((p) => (
+                        <div key={p.path} className="flex items-center justify-between text-xs bg-slate-50 px-3 py-1.5 rounded-md">
+                          <span className="font-mono text-slate-700">{p.path}</span>
+                          <span className="font-bold text-slate-900">{p.views}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
+                  <h3 className="text-sm font-bold text-slate-900">Admin Security &amp; Master Password</h3>
+                  <p className="text-xs text-slate-500">
+                    Change the master admin API/console password stored in MySQL. Only administrators can access this panel.
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={newAdminPass}
+                      onChange={(e) => setNewAdminPass(e.target.value)}
+                      placeholder="Enter new master password (min 6 chars)"
+                      className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-red-500"
+                    />
+                    <button
+                      onClick={async () => {
+                        if (newAdminPass.trim().length < 6) {
+                          showToast("Password must be at least 6 characters");
+                          return;
+                        }
+                        const res = await fetch("/api/admin", {
+                          method: "POST",
+                          headers: ADMIN_HEADERS,
+                          body: JSON.stringify({ action: "change_admin_password", newPassword: newAdminPass.trim() }),
+                        }).then((r) => r.json());
+                        if (res.success) {
+                          setNewAdminPass("");
+                          showToast("Admin master password updated in MySQL!");
+                        } else {
+                          showToast(res.error || "Failed to update password");
+                        }
+                      }}
+                      className="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-bold cursor-pointer"
+                    >
+                      Update Password
+                    </button>
+                  </div>
+                </div>
+              </div>
+
           {activeTab === "seo" && (
             <div className="space-y-6 max-w-6xl">
               <div>

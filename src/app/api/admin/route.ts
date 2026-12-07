@@ -7,8 +7,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mailStore, PRIMARY_DOMAIN } from "@/lib/mail-store";
 import { getLinkedAccounts, hydrateLinkedAccountsFromMysql, syncHotmailAccount } from "@/lib/hotmail-sync";
+import { getSettingMysql, upsertSettingMysql, getAnalyticsSummaryMysql } from "@/lib/mysql-db";
 
-const ADMIN_SECRET_TOKEN = process.env.ADMIN_SECRET || "inlook_sentinel_master_auth";
+const DEFAULT_ADMIN_SECRET = process.env.ADMIN_SECRET || "inlook_sentinel_master_auth";
+
+async function getActiveAdminPassword(): Promise<string> {
+  try {
+    const dbPass = await getSettingMysql<string>("admin_password");
+    if (dbPass && typeof dbPass === "string" && dbPass.trim().length > 0) {
+      return dbPass.trim();
+    }
+  } catch {
+    // fallback to default
+  }
+  return DEFAULT_ADMIN_SECRET;
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -25,8 +38,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Security Gate: All telemetry, user dumps, and audit trails require admin token
+    const activePass = await getActiveAdminPassword();
     const token = request.headers.get("x-inlook-admin-token") || request.headers.get("authorization");
-    if (token !== ADMIN_SECRET_TOKEN && token !== `Bearer ${ADMIN_SECRET_TOKEN}`) {
+    if (token !== activePass && token !== `Bearer ${activePass}`) {
       return NextResponse.json(
         { success: false, error: "Unauthorized: Inlook Sentinel administrator authorization required." },
         { status: 401 }
@@ -104,6 +118,11 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    if (type === "analytics") {
+      const analytics = await getAnalyticsSummaryMysql();
+      return NextResponse.json({ success: true, analytics });
+    }
+
     return NextResponse.json({ success: false, error: "Invalid type" }, { status: 400 });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -113,8 +132,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     // Security Gate: All admin mutations require admin authorization token
+    const activePass = await getActiveAdminPassword();
     const token = request.headers.get("x-inlook-admin-token") || request.headers.get("authorization");
-    if (token !== ADMIN_SECRET_TOKEN && token !== `Bearer ${ADMIN_SECRET_TOKEN}`) {
+    if (token !== activePass && token !== `Bearer ${activePass}`) {
       return NextResponse.json(
         { success: false, error: "Unauthorized: Inlook Sentinel administrator authorization required." },
         { status: 401 }
@@ -123,6 +143,20 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { action, userId, status, address, message, broadcastActive, broadcastType, bulkCount, bulkPrefix, purgeType } = body;
+
+    if (action === "verify_admin") {
+      return NextResponse.json({ success: true });
+    }
+
+    if (action === "change_admin_password") {
+      const newPassword = (body.newPassword || "").trim();
+      if (newPassword.length < 6) {
+        return NextResponse.json({ success: false, error: "Password must be at least 6 characters" }, { status: 400 });
+      }
+      await upsertSettingMysql("admin_password", newPassword);
+      mailStore.addAuditLog("Admin Password Changed", "Master admin password updated in MySQL", "admin@inlooklive.com");
+      return NextResponse.json({ success: true });
+    }
 
     if (action === "update_user_status") {
       const updated = mailStore.updateUserStatus(userId, status);

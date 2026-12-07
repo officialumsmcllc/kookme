@@ -113,6 +113,17 @@ export async function ensureMysqlTables(): Promise<void> {
           timestamp VARCHAR(64) NOT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS inlook_analytics (
+          id BIGINT AUTO_INCREMENT PRIMARY KEY,
+          path VARCHAR(255) NOT NULL,
+          referrer VARCHAR(255) NULL,
+          visitor_id VARCHAR(64) NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_created_at (created_at),
+          INDEX idx_path (path)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
     })();
   }
   await globalThis.__inlook_mysql_init__;
@@ -325,6 +336,43 @@ export async function loadAuditLogsMysql(): Promise<
   await ensureMysqlTables();
   const [rows]: any = await pool.query("SELECT * FROM inlook_audit_logs ORDER BY timestamp DESC LIMIT 200");
   return rows || [];
+}
+
+export async function recordPageViewMysql(pagePath: string, referrer: string, visitorId: string): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  await ensureMysqlTables();
+  await pool.query(
+    `INSERT INTO inlook_analytics (path, referrer, visitor_id) VALUES (?, ?, ?)`,
+    [pagePath.slice(0, 255), (referrer || "").slice(0, 255), visitorId.slice(0, 64)]
+  );
+}
+
+export async function getAnalyticsSummaryMysql(): Promise<{
+  totalViews: number;
+  todayViews: number;
+  liveVisitors: number;
+  topPages: { path: string; views: number }[];
+}> {
+  const pool = getPool();
+  if (!pool) return { totalViews: 0, todayViews: 0, liveVisitors: 0, topPages: [] };
+  await ensureMysqlTables();
+  const [[totalRow]]: any = await pool.query("SELECT COUNT(*) AS cnt FROM inlook_analytics");
+  const [[todayRow]]: any = await pool.query(
+    "SELECT COUNT(*) AS cnt FROM inlook_analytics WHERE DATE(created_at) = CURDATE()"
+  );
+  const [[liveRow]]: any = await pool.query(
+    "SELECT COUNT(DISTINCT visitor_id) AS cnt FROM inlook_analytics WHERE created_at >= NOW() - INTERVAL 5 MINUTE"
+  );
+  const [topRows]: any = await pool.query(
+    "SELECT path, COUNT(*) AS views FROM inlook_analytics GROUP BY path ORDER BY views DESC LIMIT 6"
+  );
+  return {
+    totalViews: Number(totalRow?.cnt || 0),
+    todayViews: Number(todayRow?.cnt || 0),
+    liveVisitors: Number(liveRow?.cnt || 0),
+    topPages: (topRows || []).map((r: any) => ({ path: r.path, views: Number(r.views) })),
+  };
 }
 
 export async function upsertLinkedAccountMysql(acc: {
