@@ -9,6 +9,7 @@ import { Email } from "./types";
 import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
+import { loadLinkedAccountsMysql, upsertLinkedAccountMysql } from "./mysql-db";
 import util from "util";
 
 const execFileAsync = util.promisify(execFile);
@@ -181,6 +182,20 @@ export function getLinkedAccounts(): LinkedHotmailAccount[] {
   }
 }
 
+export async function hydrateLinkedAccountsFromMysql(): Promise<LinkedHotmailAccount[]> {
+  try {
+    const dbAccounts = await loadLinkedAccountsMysql();
+    if (dbAccounts.length > 0) {
+      const merged = mergeAccountLists(getLinkedAccounts(), dbAccounts as LinkedHotmailAccount[]);
+      globalThis.__inlook_linked_accounts__ = merged;
+      return merged;
+    }
+  } catch {
+    // ignore MySQL hydration errors
+  }
+  return getLinkedAccounts();
+}
+
 export function saveLinkedAccount(account: LinkedHotmailAccount) {
   try {
     const accounts = getLinkedAccounts();
@@ -202,6 +217,7 @@ export function saveLinkedAccount(account: LinkedHotmailAccount) {
     }
 
     globalThis.__inlook_linked_accounts__ = accounts;
+    upsertLinkedAccountMysql(updatedRecord).catch(() => {});
 
     const dir = path.dirname(LINKED_ACCOUNTS_FILE);
     if (!fs.existsSync(dir)) {

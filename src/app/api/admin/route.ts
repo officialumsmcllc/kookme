@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { mailStore, PRIMARY_DOMAIN } from "@/lib/mail-store";
-import { getLinkedAccounts, syncHotmailAccount } from "@/lib/hotmail-sync";
+import { getLinkedAccounts, hydrateLinkedAccountsFromMysql, syncHotmailAccount } from "@/lib/hotmail-sync";
 
 const ADMIN_SECRET_TOKEN = process.env.ADMIN_SECRET || "inlook_sentinel_master_auth";
 
@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (type === "linked_accounts") {
-      const accounts = getLinkedAccounts().map((acc) => ({
+      const accounts = (await hydrateLinkedAccountsFromMysql()).map((acc) => ({
         email: acc.email,
         status: acc.status || (acc.refreshToken ? "connected" : "needs_token"),
         hasToken: Boolean(acc.refreshToken),

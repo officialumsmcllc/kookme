@@ -88,6 +88,16 @@ export async function ensureMysqlTables(): Promise<void> {
           INDEX idx_date (date)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS inlook_linked_accounts (
+          email VARCHAR(255) PRIMARY KEY,
+          password VARCHAR(255) NULL,
+          refresh_token LONGTEXT NULL,
+          status VARCHAR(32) NOT NULL DEFAULT 'connected',
+          added_at VARCHAR(64) NULL,
+          last_sync_time BIGINT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+      `);
     })();
   }
   await globalThis.__inlook_mysql_init__;
@@ -226,4 +236,58 @@ export async function deleteEmailMysql(id: string): Promise<void> {
   if (!pool) return;
   await ensureMysqlTables();
   await pool.query("DELETE FROM inlook_emails WHERE id = ?", [id]);
+}
+
+export async function loadLinkedAccountsMysql(): Promise<
+  {
+    email: string;
+    password?: string;
+    refreshToken?: string;
+    status?: string;
+    addedAt?: string;
+    lastSyncTime?: number;
+  }[]
+> {
+  const pool = getPool();
+  if (!pool) return [];
+  await ensureMysqlTables();
+  const [rows]: any = await pool.query("SELECT * FROM inlook_linked_accounts");
+  return (rows || []).map((r: any) => ({
+    email: r.email,
+    password: r.password || undefined,
+    refreshToken: r.refresh_token || undefined,
+    status: r.status || "connected",
+    addedAt: r.added_at || undefined,
+    lastSyncTime: r.last_sync_time ? Number(r.last_sync_time) : undefined,
+  }));
+}
+
+export async function upsertLinkedAccountMysql(acc: {
+  email: string;
+  password?: string;
+  refreshToken?: string;
+  status?: string;
+  addedAt?: string;
+  lastSyncTime?: number;
+}): Promise<void> {
+  const pool = getPool();
+  if (!pool) return;
+  await ensureMysqlTables();
+  await pool.query(
+    `INSERT INTO inlook_linked_accounts (email, password, refresh_token, status, added_at, last_sync_time)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       password = COALESCE(VALUES(password), password),
+       refresh_token = COALESCE(VALUES(refresh_token), refresh_token),
+       status = VALUES(status),
+       last_sync_time = VALUES(last_sync_time)`,
+    [
+      acc.email.toLowerCase(),
+      acc.password || null,
+      acc.refreshToken || null,
+      acc.status || (acc.refreshToken ? "connected" : "needs_token"),
+      acc.addedAt || new Date().toISOString(),
+      acc.lastSyncTime || Date.now(),
+    ]
+  );
 }
