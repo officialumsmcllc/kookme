@@ -948,10 +948,7 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* TAB: SEO & GOOGLE RANK COMMAND CENTER */}
               {/* Real-Time Traffic & Admin Password */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
@@ -1027,6 +1024,10 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* TAB: SEO & GOOGLE RANK COMMAND CENTER */}
 
           {activeTab === "seo" && (
             <div className="space-y-6 max-w-6xl">
