@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { mailStore } from "@/lib/mail-store";
+import { getSettingMysql } from "@/lib/mysql-db";
 
 export async function POST(request: NextRequest) {
   try {
@@ -32,10 +33,16 @@ export async function POST(request: NextRequest) {
           { status: 403 }
         );
       }
+      let adminToken: string | undefined;
+      if (user.role === "admin") {
+        const dbPass = await getSettingMysql<string>("admin_password").catch(() => null);
+        adminToken = (dbPass && dbPass.trim()) || process.env.ADMIN_SECRET || "inlook_sentinel_master_auth";
+      }
       return NextResponse.json({
         success: true,
         message: "Sign-in successful",
         user,
+        ...(adminToken ? { adminToken } : {}),
       });
     }
 

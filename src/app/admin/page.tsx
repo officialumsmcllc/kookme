@@ -165,6 +165,9 @@ export default function AdminPage() {
         return;
       }
 
+      if (data.adminToken) {
+        sessionStorage.setItem("inlook_admin_token", data.adminToken);
+      }
       sessionStorage.setItem("inlook_admin_auth", "true");
       setIsAdminAuthenticated(true);
       setIsAuthenticating(false);
@@ -184,7 +187,10 @@ export default function AdminPage() {
     if (!isAdminAuthenticated) return;
     setIsRefreshing(true);
     try {
-      const headers = { "x-inlook-admin-token": "inlook_sentinel_master_auth" };
+      const activeToken =
+        (typeof window !== "undefined" && sessionStorage.getItem("inlook_admin_token")) ||
+        "inlook_sentinel_master_auth";
+      const headers = { "x-inlook-admin-token": activeToken };
       const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes, analyticsRes] = await Promise.all([
         fetch("/api/admin?type=stats", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=users", { headers }).then((r) => r.json()),
@@ -1007,6 +1013,7 @@ export default function AdminPage() {
                           body: JSON.stringify({ action: "change_admin_password", newPassword: newAdminPass.trim() }),
                         }).then((r) => r.json());
                         if (res.success) {
+                          sessionStorage.setItem("inlook_admin_token", newAdminPass.trim());
                           setNewAdminPass("");
                           showToast("Admin master password updated in MySQL!");
                         } else {
