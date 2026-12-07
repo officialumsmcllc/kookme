@@ -5,7 +5,7 @@
  * ============================================================== */
 
 import { NextRequest, NextResponse } from "next/server";
-import { DEFAULT_MICROSOFT_CLIENT_ID, syncHotmailAccount } from "@/lib/hotmail-sync";
+import { DEFAULT_MICROSOFT_CLIENT_ID, saveLinkedAccount, syncHotmailAccount } from "@/lib/hotmail-sync";
 
 const DEVICE_CODE_URL = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
 const TOKEN_URL = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
@@ -116,6 +116,12 @@ export async function POST(request: NextRequest) {
           message: "Token generated! Enter your Outlook email to finish linking.",
         });
       }
+
+      saveLinkedAccount({
+        email: detectedEmail,
+        refreshToken: tokenData.refresh_token,
+        status: "connected",
+      });
 
       // Persist & pull initial live messages into InlookLive (never block returning the token if sync fails)
       let latestOtp: string | undefined;
