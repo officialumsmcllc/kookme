@@ -163,6 +163,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: updated });
     }
 
+    if (action === "reset_user_password") {
+      const newPassword = (body.newPassword || "").trim();
+      if (newPassword.length < 4) {
+        return NextResponse.json({ success: false, error: "Password must be at least 4 characters" }, { status: 400 });
+      }
+      const reset = mailStore.resetUserPassword(userId, newPassword);
+      return NextResponse.json({ success: reset });
+    }
+
     if (action === "delete_user") {
       const deleted = mailStore.deleteUser(userId);
       return NextResponse.json({ success: deleted });

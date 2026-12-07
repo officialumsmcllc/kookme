@@ -596,7 +596,17 @@ class MailStore {
     const user = this.users.find((u) => u.id === userId);
     if (!user) return false;
     user.status = status;
+    upsertUserMysql(user).catch(() => {});
     this.addAuditLog("User Status Change", `User ${user.email} changed to ${status}`, "admin@inlooklive.com");
+    return true;
+  }
+
+  public resetUserPassword(userId: string, newPassword: string): boolean {
+    const user = this.users.find((u) => u.id === userId);
+    if (!user) return false;
+    user.password = newPassword;
+    upsertUserMysql(user).catch(() => {});
+    this.addAuditLog("User Password Reset", `Password reset for ${user.email}`, "admin@inlooklive.com");
     return true;
   }
 

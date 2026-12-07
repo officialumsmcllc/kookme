@@ -92,6 +92,7 @@ export default function AdminPage() {
     topPages: { path: string; views: number }[];
   }>({ totalViews: 0, todayViews: 0, liveVisitors: 0, topPages: [] });
   const [newAdminPass, setNewAdminPass] = useState<string>("");
+  const [selectedAdminEmail, setSelectedAdminEmail] = useState<Email | null>(null);
   const [broadcast, setBroadcast] = useState<SystemBroadcast>({
     active: true,
     message: "",
@@ -1321,7 +1322,8 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                       <th className="py-3 px-4">Mailbox Address</th>
                       <th className="py-3 px-4">Role</th>
                       <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Created Date</th>
+                      <th className="py-3 px-4">Mails</th>
+                      <th className="py-3 px-4">Joined &amp; Last Seen</th>
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -1357,10 +1359,32 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                             {u.status === "active" ? "Active" : "Suspended"}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500">
-                          {new Date(u.createdAt).toLocaleDateString()}
+                        <td className="py-3.5 px-4 font-bold text-slate-700">
+                          {emails.filter((e) => e.mailbox.toLowerCase() === u.email.toLowerCase()).length}
                         </td>
-                        <td className="py-3.5 px-4 text-right space-x-2">
+                        <td className="py-3.5 px-4 text-slate-500 text-[11px]">
+                          <div>Joined: {new Date(u.createdAt).toLocaleDateString()}</div>
+                          <div className="text-[10px] text-slate-400">
+                            Last seen: {(u as any).lastLogin ? new Date((u as any).lastLogin).toLocaleString() : new Date(u.createdAt).toLocaleString()}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 text-right space-x-1">
+                          <button
+                            onClick={async () => {
+                              const np = window.prompt(`Enter new password for ${u.email} (min 4 chars):`);
+                              if (!np || np.trim().length < 4) return;
+                              const res = await fetch("/api/admin", {
+                                method: "POST",
+                                headers: ADMIN_HEADERS,
+                                body: JSON.stringify({ action: "reset_user_password", userId: u.id, newPassword: np.trim() }),
+                              }).then((r) => r.json());
+                              showToast(res.success ? `Password reset for ${u.email}` : res.error || "Failed");
+                            }}
+                            className="p-1.5 hover:bg-slate-100 rounded-md text-slate-600"
+                            title="Reset user password"
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                          </button>
                           <button
                             onClick={() => handleToggleUserStatus(u)}
                             className="p-1.5 hover:bg-slate-100 rounded-md text-slate-500"
@@ -1460,8 +1484,21 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                           <td className="py-3 px-4 text-slate-800 font-medium">
                             {email.fromName}
                           </td>
-                          <td className="py-3 px-4 text-slate-600 max-w-xs truncate">
-                            {email.subject}
+                          <td className="py-3 px-4 text-slate-600 max-w-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="truncate">{email.subject}</span>
+                              {email.folder === "trash" && (
+                                <span className="shrink-0 px-1.5 py-0.5 bg-rose-100 text-rose-700 rounded text-[10px] font-bold">
+                                  Deleted by User
+                                </span>
+                              )}
+                              <button
+                                onClick={() => setSelectedAdminEmail(email)}
+                                className="shrink-0 px-2 py-0.5 bg-slate-900 hover:bg-black text-white rounded text-[10px] font-semibold cursor-pointer"
+                              >
+                                View
+                              </button>
+                            </div>
                           </td>
                           <td className="py-3 px-4 text-slate-500">
                             {new Date(email.date).toLocaleTimeString([], {
@@ -2008,6 +2045,47 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Admin Read-Only Email Viewer Modal (Never marks as read for user) */}
+      {selectedAdminEmail && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold">{selectedAdminEmail.subject}</h3>
+                <p className="text-[11px] text-slate-300">
+                  From: {selectedAdminEmail.fromName} &lt;{selectedAdminEmail.fromEmail}&gt; • To: {selectedAdminEmail.mailbox}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedAdminEmail(null)}
+                className="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-semibold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <div className="p-5 overflow-y-auto flex-1 space-y-3">
+              {selectedAdminEmail.otpCode && (
+                <div className="px-4 py-2 bg-red-50 border border-red-200 rounded-lg text-xs flex items-center justify-between">
+                  <span className="font-semibold text-red-900">Extracted OTP:</span>
+                  <span className="font-mono font-black text-base text-red-600">{selectedAdminEmail.otpCode}</span>
+                </div>
+              )}
+              {selectedAdminEmail.bodyHtml ? (
+                <iframe
+                  title="Admin Email Preview"
+                  sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                  className="w-full min-h-[400px] border border-slate-200 rounded-lg bg-white"
+                  srcDoc={selectedAdminEmail.bodyHtml}
+                />
+              ) : (
+                <pre className="whitespace-pre-wrap text-xs text-slate-700 font-sans">
+                  {selectedAdminEmail.bodyText}
+                </pre>
+              )}
+            </div>
           </div>
         </div>
       )}
