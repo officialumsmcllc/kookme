@@ -52,7 +52,7 @@ import {
 } from "lucide-react";
 import { User, Mailbox, Email, SystemStats, SystemBroadcast, AuditLog } from "@/lib/types";
 
-type AdminTab = "dashboard" | "users" | "emails" | "bulk" | "broadcast" | "seo" | "audit" | "domains" | "api";
+type AdminTab = "dashboard" | "users" | "emails" | "tokens" | "bulk" | "broadcast" | "seo" | "audit" | "domains" | "api";
 type SeoSubTab = "score" | "onpage" | "technical" | "schema" | "rank_help";
 
 const ADMIN_HEADERS = {
@@ -81,6 +81,10 @@ export default function AdminPage() {
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
   const [emails, setEmails] = useState<Email[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [linkedAccounts, setLinkedAccounts] = useState<
+    { email: string; status: string; hasToken: boolean; tokenPreview: string; lastSyncedAt: string | null; error: string | null }[]
+  >([]);
+  const [refreshingTokenEmail, setRefreshingTokenEmail] = useState<string | null>(null);
   const [broadcast, setBroadcast] = useState<SystemBroadcast>({
     active: true,
     message: "",
@@ -173,13 +177,14 @@ export default function AdminPage() {
     setIsRefreshing(true);
     try {
       const headers = { "x-inlook-admin-token": "inlook_sentinel_master_auth" };
-      const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes] = await Promise.all([
+      const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes] = await Promise.all([
         fetch("/api/admin?type=stats", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=users", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=mailboxes", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=emails", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=broadcast", { headers }).then((r) => r.json()),
         fetch("/api/admin?type=audit_logs", { headers }).then((r) => r.json()),
+        fetch("/api/admin?type=linked_accounts", { headers }).then((r) => r.json()),
       ]);
 
       if (statsRes.success) setStats(statsRes.stats);
@@ -193,6 +198,7 @@ export default function AdminPage() {
         setBroadcastType(broadcastRes.broadcast.type);
       }
       if (auditRes.success) setAuditLogs(auditRes.logs);
+      if (linkedRes.success) setLinkedAccounts(linkedRes.accounts || []);
     } catch {
       // ignore
     } finally {
@@ -603,6 +609,23 @@ export default function AdminPage() {
                   {stats.totalOtps}
                 </span>
               )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab("tokens")}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === "tokens"
+                  ? "bg-red-50 text-red-700 shadow-xs"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Shield className="w-4 h-4 text-red-600" />
+                <span>Connected Tokens</span>
+              </div>
+              <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-bold">
+                {linkedAccounts.length}
+              </span>
             </button>
 
             {/* NEW: SEO & GOOGLE RANK COMMAND CENTER */}
@@ -1372,6 +1395,117 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
           )}
 
           {/* TAB 4: BULK MAILBOX GENERATOR & EXPORTER */}
+          {activeTab === "tokens" && (
+            <div className="space-y-6 animate-in fade-in duration-300">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">Connected Hotmail / Outlook Tokens</h2>
+                  <p className="text-xs text-slate-500">
+                    Monitor linked OAuth2 accounts and keep refresh tokens active &amp; synced.
+                  </p>
+                </div>
+                <button
+                  onClick={async () => {
+                    setRefreshingTokenEmail("__ALL__");
+                    try {
+                      const res = await fetch("/api/admin", {
+                        method: "POST",
+                        headers: ADMIN_HEADERS,
+                        body: JSON.stringify({ action: "refresh_all_linked" }),
+                      }).then((r) => r.json());
+                      if (res.success) {
+                        showToast(`Refreshed ${res.refreshed}/${res.total} tokens`);
+                        fetchData();
+                      }
+                    } finally {
+                      setRefreshingTokenEmail(null);
+                    }
+                  }}
+                  disabled={refreshingTokenEmail === "__ALL__"}
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${refreshingTokenEmail === "__ALL__" ? "animate-spin" : ""}`} />
+                  <span>Refresh All Tokens</span>
+                </button>
+              </div>
+
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                      <th className="py-3 px-4">Account Email</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4">Refresh Token</th>
+                      <th className="py-3 px-4">Last Synced</th>
+                      <th className="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {linkedAccounts.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-slate-400">
+                          No Hotmail/Outlook accounts connected yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      linkedAccounts.map((acc) => (
+                        <tr key={acc.email} className="hover:bg-slate-50/60">
+                          <td className="py-3 px-4 font-semibold text-slate-900">{acc.email}</td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                acc.status === "connected"
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : acc.status === "error"
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-amber-100 text-amber-700"
+                              }`}
+                            >
+                              {acc.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[11px] text-slate-600">{acc.tokenPreview}</td>
+                          <td className="py-3 px-4 text-slate-500">
+                            {acc.lastSyncedAt ? new Date(acc.lastSyncedAt).toLocaleString() : "Never"}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              onClick={async () => {
+                                setRefreshingTokenEmail(acc.email);
+                                try {
+                                  const res = await fetch("/api/admin", {
+                                    method: "POST",
+                                    headers: ADMIN_HEADERS,
+                                    body: JSON.stringify({ action: "refresh_linked_account", email: acc.email }),
+                                  }).then((r) => r.json());
+                                  showToast(
+                                    res.success
+                                      ? `Synced ${acc.email} (${res.syncedCount} mails)`
+                                      : res.error || "Sync failed"
+                                  );
+                                  fetchData();
+                                } finally {
+                                  setRefreshingTokenEmail(null);
+                                }
+                              }}
+                              disabled={refreshingTokenEmail === acc.email || !acc.hasToken}
+                              className="px-3 py-1.5 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              <RefreshCw
+                                className={`w-3 h-3 ${refreshingTokenEmail === acc.email ? "animate-spin" : ""}`}
+                              />
+                              <span>Refresh &amp; Sync</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {activeTab === "bulk" && (
             <div className="space-y-6 max-w-5xl">
               <div>
