@@ -10,6 +10,16 @@ import { getSettingMysql } from "@/lib/mysql-db";
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+    if (clientIp) {
+      const blockedIps = (await getSettingMysql<string[]>("blocked_ips").catch(() => [])) || [];
+      if (blockedIps.includes(clientIp)) {
+        return NextResponse.json(
+          { success: false, error: "Access denied: Your IP has been blocked by administrator." },
+          { status: 403 }
+        );
+      }
+    }
     const body = await request.json();
     const { action, email, password, name } = body;
 

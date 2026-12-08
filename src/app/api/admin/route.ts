@@ -160,6 +160,10 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: "Password must be at least 6 characters" }, { status: 400 });
       }
       await upsertSettingMysql("admin_password", newPassword);
+      const adminUser = mailStore.getUsers().find((u) => u.role === "admin");
+      if (adminUser) {
+        mailStore.resetUserPassword(adminUser.id, newPassword);
+      }
       mailStore.addAuditLog("Admin Password Changed", "Master admin password updated in MySQL", "admin@inlooklive.com");
       return NextResponse.json({ success: true });
     }
