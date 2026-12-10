@@ -46,6 +46,17 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
 
   if (!isOpen) return null;
 
+  let isAdminUser = false;
+  try {
+    const raw = typeof window !== "undefined" ? localStorage.getItem("inlook_user") : null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      isAdminUser = parsed?.role === "admin" || parsed?.email?.toLowerCase() === "admin@inlooklive.com";
+    }
+  } catch {
+    isAdminUser = false;
+  }
+
   const handleCopyCurrent = () => {
     navigator.clipboard.writeText(currentMailbox);
     setCopiedAddress(true);
@@ -95,22 +106,24 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
           >
             Switch & Create Inboxes
           </button>
-          <button
-            onClick={() => setActiveTab("api")}
-            className={`py-2.5 px-3 font-semibold text-xs border-b-2 transition-colors flex items-center gap-1.5 ${
-              activeTab === "api"
-                ? "border-[#dc2626] text-[#dc2626]"
-                : "border-transparent text-[#605e5c] hover:text-[#201f1e]"
-            }`}
-          >
-            <Terminal className="w-3.5 h-3.5" />
-            <span>Developer & Bot API</span>
-          </button>
+          {isAdminUser && (
+            <button
+              onClick={() => setActiveTab("api")}
+              className={`py-2.5 px-3 font-semibold text-xs border-b-2 transition-colors flex items-center gap-1.5 ${
+                activeTab === "api"
+                  ? "border-[#dc2626] text-[#dc2626]"
+                  : "border-transparent text-[#605e5c] hover:text-[#201f1e]"
+              }`}
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>Developer &amp; Bot API</span>
+            </button>
+          )}
         </div>
 
         {/* Modal Body */}
         <div className="p-5 max-h-[70vh] overflow-y-auto space-y-5">
-          {activeTab === "switch" ? (
+          {activeTab === "switch" || !isAdminUser ? (
             <>
               {/* Active Mailbox Capsule */}
               <div className="p-3 bg-[#fef2f2] border border-[#fecaca] rounded-md flex items-center justify-between">
