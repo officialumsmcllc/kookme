@@ -67,7 +67,7 @@ function getAdminHeaders() {
 
 export default function AdminPage() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
-  const [adminEmail, setAdminEmail] = useState("admin@inlooklive.com");
+  const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
@@ -484,15 +484,12 @@ export default function AdminPage() {
                     type="password"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Enter admin password (e.g. admin)"
+                    placeholder="Enter master password"
                     className="w-full h-[40px] px-3 pr-10 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
                     autoFocus
                     required
                   />
                   <Lock className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2" />
-                </div>
-                <div className="text-[11px] text-slate-500 mt-1">
-                  Default credentials: <code className="text-red-400">admin</code>
                 </div>
               </div>
 
