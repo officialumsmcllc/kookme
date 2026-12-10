@@ -205,15 +205,15 @@ export const HotmailConnectModal: React.FC<HotmailConnectModalProps> = ({
     setResult(null);
 
     try {
-      const finalEmail = (email || comboInput.split("|")[0] || "").trim();
+      const finalEmail = (email || (comboInput || "").split("|")[0] || "").trim();
       const finalPass = (
         password ||
-        (comboInput.includes("|") ? comboInput.split("|")[1] : "") ||
+        ((comboInput || "").includes("|") ? (comboInput || "").split("|")[1] : "") ||
         ""
       ).trim();
       const finalToken = (
         token ||
-        (comboInput.split("|").length > 2 ? comboInput.split("|")[2] : "") ||
+        ((comboInput || "").split("|").length > 2 ? (comboInput || "").split("|")[2] : "") ||
         ""
       ).trim();
 

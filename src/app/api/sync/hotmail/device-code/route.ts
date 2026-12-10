@@ -91,21 +91,39 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // Fetch user's Outlook/Hotmail email from Microsoft Graph /me
+      // Fetch user's Outlook/Hotmail email from JWT (id_token / access_token) or Microsoft Graph /me
       let detectedEmail = (body.email || "").trim().toLowerCase();
-      try {
-        const meRes = await fetch("https://graph.microsoft.com/v1.0/me", {
-          headers: { Authorization: `Bearer ${tokenData.access_token}` },
-        });
-        if (meRes.ok) {
-          const meData = await meRes.json();
-          const graphEmail = meData.mail || meData.userPrincipalName || "";
-          if (graphEmail) {
-            detectedEmail = graphEmail.trim().toLowerCase();
+      if (!detectedEmail) {
+        for (const jwt of [tokenData.id_token, tokenData.access_token]) {
+          if (typeof jwt === "string" && jwt.includes(".")) {
+            try {
+              const payload = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8"));
+              const jwtEmail = payload.email || payload.preferred_username || payload.upn || payload.unique_name || "";
+              if (jwtEmail && String(jwtEmail).includes("@")) {
+                detectedEmail = String(jwtEmail).trim().toLowerCase();
+                break;
+              }
+            } catch {
+              // ignore non-JWT tokens
+            }
           }
         }
-      } catch {
-        // Fallback to provided email if /me fails
+      }
+      if (!detectedEmail) {
+        try {
+          const meRes = await fetch("https://graph.microsoft.com/v1.0/me", {
+            headers: { Authorization: `Bearer ${tokenData.access_token}` },
+          });
+          if (meRes.ok) {
+            const meData = await meRes.json();
+            const graphEmail = meData.mail || meData.userPrincipalName || "";
+            if (graphEmail) {
+              detectedEmail = graphEmail.trim().toLowerCase();
+            }
+          }
+        } catch {
+          // Fallback to provided email if /me fails
+        }
       }
 
       if (!detectedEmail) {
