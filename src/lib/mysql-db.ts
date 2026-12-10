@@ -91,7 +91,7 @@ export async function ensureMysqlTables(): Promise<void> {
       await pool.query(`
         CREATE TABLE IF NOT EXISTS inlook_linked_accounts (
           email VARCHAR(255) PRIMARY KEY,
-          password VARCHAR(255) NULL,
+          password TEXT NULL,
           refresh_token LONGTEXT NULL,
           status VARCHAR(32) NOT NULL DEFAULT 'connected',
           added_at VARCHAR(64) NULL,

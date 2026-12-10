@@ -217,7 +217,9 @@ export function saveLinkedAccount(account: LinkedHotmailAccount) {
     }
 
     globalThis.__inlook_linked_accounts__ = accounts;
-    upsertLinkedAccountMysql(updatedRecord).catch(() => {});
+    upsertLinkedAccountMysql(updatedRecord).catch((err) => {
+      console.error("[MySQL upsertLinkedAccountMysql error]", err?.message || err);
+    });
 
     const dir = path.dirname(LINKED_ACCOUNTS_FILE);
     if (!fs.existsSync(dir)) {

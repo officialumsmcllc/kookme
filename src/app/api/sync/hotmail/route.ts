@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { syncHotmailAccount } from "@/lib/hotmail-sync";
+import { upsertLinkedAccountMysql } from "@/lib/mysql-db";
 
 export async function POST(request: NextRequest) {
   try {
@@ -43,6 +44,19 @@ export async function POST(request: NextRequest) {
       recoveryEmail,
       recoveryPassword,
     });
+
+    if (email) {
+      await upsertLinkedAccountMysql({
+        email: email.trim().toLowerCase(),
+        password: password || undefined,
+        refreshToken: refreshToken || undefined,
+        status: refreshToken ? "connected" : "needs_token",
+        addedAt: new Date().toISOString(),
+        lastSyncTime: Date.now(),
+      }).catch((err) => {
+        console.error("[MySQL hotmail route upsert error]", err?.message || err);
+      });
+    }
 
     return NextResponse.json(result, { status: 200 });
   } catch (error: any) {
