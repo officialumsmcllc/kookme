@@ -55,10 +55,15 @@ import { User, Mailbox, Email, SystemStats, SystemBroadcast, AuditLog } from "@/
 type AdminTab = "dashboard" | "users" | "emails" | "tokens" | "bulk" | "broadcast" | "seo" | "audit" | "domains" | "api";
 type SeoSubTab = "score" | "onpage" | "technical" | "schema" | "rank_help";
 
-const ADMIN_HEADERS = {
-  "Content-Type": "application/json",
-  "x-inlook-admin-token": "inlook_sentinel_master_auth",
-};
+function getAdminHeaders() {
+  const token =
+    (typeof window !== "undefined" && sessionStorage.getItem("inlook_admin_token")) ||
+    "inlook_sentinel_master_auth";
+  return {
+    "Content-Type": "application/json",
+    "x-inlook-admin-token": token,
+  };
+}
 
 export default function AdminPage() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
@@ -150,7 +155,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({
           action: "login",
           email: adminEmail.trim(),
@@ -250,7 +255,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/admin", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({
           action: "set_broadcast",
           broadcastActive,
@@ -273,7 +278,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/admin", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({
           action: "generate_bulk",
           bulkCount,
@@ -327,7 +332,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/admin", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({ action: "purge_emails", purgeType }),
       });
       const data = await res.json();
@@ -345,7 +350,7 @@ export default function AdminPage() {
     try {
       await fetch("/api/admin", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({
           action: "update_user_status",
           userId: user.id,
@@ -366,7 +371,7 @@ export default function AdminPage() {
     try {
       await fetch("/api/admin", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({ action: "delete_user", userId }),
       });
       setUsers((prev) => prev.filter((u) => u.id !== userId));
@@ -383,7 +388,7 @@ export default function AdminPage() {
     try {
       await fetch("/api/admin", {
         method: "POST",
-        headers: ADMIN_HEADERS,
+        headers: getAdminHeaders(),
         body: JSON.stringify({
           action: "create_mailbox",
           address: newBoxAddress.trim(),
@@ -1017,7 +1022,7 @@ export default function AdminPage() {
                         }
                         const res = await fetch("/api/admin", {
                           method: "POST",
-                          headers: ADMIN_HEADERS,
+                          headers: getAdminHeaders(),
                           body: JSON.stringify({ action: "change_admin_password", newPassword: newAdminPass.trim() }),
                         }).then((r) => r.json());
                         if (res.success) {
@@ -1420,7 +1425,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                               if (!np || np.trim().length < 4) return;
                               const res = await fetch("/api/admin", {
                                 method: "POST",
-                                headers: ADMIN_HEADERS,
+                                headers: getAdminHeaders(),
                                 body: JSON.stringify({ action: "reset_user_password", userId: u.id, newPassword: np.trim() }),
                               }).then((r) => r.json());
                               showToast(res.success ? `Password reset for ${u.email}` : res.error || "Failed");
@@ -1587,7 +1592,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                       try {
                         const res = await fetch("/api/admin", {
                           method: "POST",
-                          headers: ADMIN_HEADERS,
+                          headers: getAdminHeaders(),
                           body: JSON.stringify({ action: "refresh_all_linked" }),
                         }).then((r) => r.json());
                         if (res.success) {
@@ -1655,7 +1660,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                                 try {
                                   const res = await fetch("/api/admin", {
                                     method: "POST",
-                                    headers: ADMIN_HEADERS,
+                                    headers: getAdminHeaders(),
                                     body: JSON.stringify({ action: "refresh_linked_account", email: acc.email }),
                                   }).then((r) => r.json());
                                   showToast(
@@ -1913,7 +1918,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                       if (!newBlockIp.trim()) return;
                       const res = await fetch("/api/admin", {
                         method: "POST",
-                        headers: ADMIN_HEADERS,
+                        headers: getAdminHeaders(),
                         body: JSON.stringify({ action: "block_ip", ip: newBlockIp.trim() }),
                       }).then((r) => r.json());
                       if (res.success) {
@@ -1939,7 +1944,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                           onClick={async () => {
                             const res = await fetch("/api/admin", {
                               method: "POST",
-                              headers: ADMIN_HEADERS,
+                              headers: getAdminHeaders(),
                               body: JSON.stringify({ action: "unblock_ip", ip }),
                             }).then((r) => r.json());
                             if (res.success) setBlockedIps(res.blockedIps || []);
@@ -2090,7 +2095,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                     onClick={async () => {
                       const res = await fetch("/api/admin", {
                         method: "POST",
-                        headers: ADMIN_HEADERS,
+                        headers: getAdminHeaders(),
                         body: JSON.stringify({ action: "create_api_key", label: newKeyLabel.trim() || "Bot Key" }),
                       }).then((r) => r.json());
                       if (res.success && res.apiKey) {
@@ -2116,7 +2121,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                           onClick={async () => {
                             await fetch("/api/admin", {
                               method: "POST",
-                              headers: ADMIN_HEADERS,
+                              headers: getAdminHeaders(),
                               body: JSON.stringify({ action: "revoke_api_key", keyId: k.id }),
                             });
                             setApiKeys((prev) => prev.filter((x) => x.id !== k.id));
