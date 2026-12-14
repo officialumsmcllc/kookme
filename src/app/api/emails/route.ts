@@ -5,7 +5,7 @@
  * ============================================================== */
 
 import { NextRequest, NextResponse } from "next/server";
-import { mailStore } from "@/lib/mail-store";
+import { mailStore, decodeMimeWords, extractOtpCode } from "@/lib/mail-store";
 import { EmailFolder, EmailCategory } from "@/lib/types";
 import { autoSyncLinkedAccountIfNeeded } from "@/lib/hotmail-sync";
 
@@ -30,7 +30,11 @@ export async function GET(request: NextRequest) {
       warning: err?.message,
     }));
 
-    const emails = mailStore.getEmails(mailbox, folder, category);
+    const emails = mailStore.getEmails(mailbox, folder, category).map((e) => ({
+      ...e,
+      subject: decodeMimeWords(e.subject),
+      otpCode: extractOtpCode(`${decodeMimeWords(e.subject)} ${e.bodyText || ""}`),
+    }));
     return NextResponse.json({
       success: true,
       count: emails.length,

@@ -44,13 +44,26 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const [foldersOpen, setFoldersOpen] = React.useState(true);
   const [favoritesOpen, setFavoritesOpen] = React.useState(true);
 
-  const linkedAccounts = mailboxes.filter(
-    (b) =>
-      b.isLinked ||
-      b.provider === "microsoft" ||
-      b.address.toLowerCase().includes("@outlook.") ||
-      b.address.toLowerCase().includes("@hotmail.")
-  );
+  let isAdminUser = false;
+  try {
+    const raw = typeof window !== "undefined" ? localStorage.getItem("inlook_user") : null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      isAdminUser = parsed?.role === "admin" || parsed?.email?.toLowerCase() === "admin@inlooklive.com";
+    }
+  } catch {
+    isAdminUser = false;
+  }
+
+  const linkedAccounts = isAdminUser
+    ? mailboxes.filter(
+        (b) =>
+          b.isLinked ||
+          b.provider === "microsoft" ||
+          b.address.toLowerCase().includes("@outlook.") ||
+          b.address.toLowerCase().includes("@hotmail.")
+      )
+    : [];
   const activeCount = linkedAccounts.filter((b) => b.isLinked).length;
 
   return (

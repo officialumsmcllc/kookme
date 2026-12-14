@@ -36,21 +36,58 @@ const DATA_DIR =
     : path.join(process.cwd(), "data"));
 const STORE_FILE = path.join(DATA_DIR, "mail_store.json");
 
+export function decodeMimeWords(input: string): string {
+  if (!input || !input.includes("=?")) return input;
+  try {
+    return input.replace(
+      /=\?([^?]+)\?([QqBb])\?([^?]*)\?=/g,
+      (_match, _charset, encoding, encodedText) => {
+        if (encoding.toUpperCase() === "B") {
+          return Buffer.from(encodedText, "base64").toString("utf8");
+        }
+        const bytes: number[] = [];
+        const str = encodedText.replace(/_/g, " ");
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === "=" && /^[0-9A-Fa-f]{2}$/.test(str.slice(i + 1, i + 3))) {
+            bytes.push(parseInt(str.slice(i + 1, i + 3), 16));
+            i += 2;
+          } else {
+            bytes.push(str.charCodeAt(i));
+          }
+        }
+        return Buffer.from(bytes).toString("utf8");
+      }
+    );
+  } catch {
+    return input;
+  }
+}
+
 export function extractOtpCode(text: string): string | undefined {
   if (!text) return undefined;
-  const codePatterns = [
-    /(?:code|otp|passcode|pin|verification\s*code|security\s*code)[\s:]*([0-9]{4,8})\b/i,
-    /\b([0-9]{6})\b/,
-    /\b([0-9]{4})\b/,
-    /\b([0-9]{8})\b/,
-  ];
+  const cleaned = text
+    .replace(/https?:\/\/[^\s"'<>]+/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
 
-  for (const pattern of codePatterns) {
-    const match = text.match(pattern);
-    if (match && match[1]) {
-      return match[1];
+  const explicitMatch = cleaned.match(
+    /(?:verification\s*code|security\s*code|passcode|one[- ]time\s*code|otp|code|pin)[\s:#-]*([0-9]{4,8})\b/i
+  );
+  if (explicitMatch && explicitMatch[1]) {
+    const num = Number(explicitMatch[1]);
+    if (!(explicitMatch[1].length === 4 && num >= 1990 && num <= 2035)) {
+      return explicitMatch[1];
     }
   }
+
+  const hasOtpContext = /(?:verify|verification|otp|passcode|security\s*code|confirm|sign[- ]?in|log[- ]?in|2fa|one[- ]time|code)/i.test(
+    cleaned
+  );
+  if (!hasOtpContext) return undefined;
+
+  const sixDigit = cleaned.match(/\b([0-9]{6})\b/);
+  if (sixDigit && sixDigit[1]) return sixDigit[1];
+
   return undefined;
 }
 
