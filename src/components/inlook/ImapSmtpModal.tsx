@@ -13,12 +13,7 @@ import {
   Copy,
   Check,
   Smartphone,
-  Laptop,
-  ShieldCheck,
   Mail,
-  Send,
-  HelpCircle,
-  ExternalLink,
 } from "lucide-react";
 
 interface ImapSmtpModalProps {

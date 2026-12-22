@@ -1,32 +1,22 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: Inlook.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Compose Modal - Draft Preservation)
  * ============================================================== */
 
 "use client";
 
 import React, { useState } from "react";
-import {
-  X,
-  Minus,
-  Maximize2,
-  Paperclip,
-  Trash2,
-  Send,
-  Bold,
-  Italic,
-  Underline,
-  List,
-} from "lucide-react";
+import { X, Minus, Send, AlertTriangle } from "lucide-react";
 
 interface ComposeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSend: (email: { to: string; subject: string; body: string }) => void;
+  onSend: (email: { to: string; subject: string; body: string }) => Promise<boolean>;
   currentMailbox: string;
   initialTo?: string;
   initialSubject?: string;
+  initialBody?: string;
 }
 
 export const ComposeModal: React.FC<ComposeModalProps> = ({
@@ -36,50 +26,73 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
   currentMailbox,
   initialTo = "",
   initialSubject = "",
+  initialBody = "",
 }) => {
   const [to, setTo] = useState(initialTo);
   const [subject, setSubject] = useState(initialSubject);
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(initialBody);
   const [minimized, setMinimized] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [prevKey, setPrevKey] = useState(`${isOpen}|${initialTo}|${initialSubject}|${initialBody}`);
 
-  React.useEffect(() => {
-    if (initialTo) setTo(initialTo);
-    if (initialSubject) setSubject(initialSubject);
-  }, [initialTo, initialSubject]);
+  const nextKey = `${isOpen}|${initialTo}|${initialSubject}|${initialBody}`;
+  if (nextKey !== prevKey) {
+    setPrevKey(nextKey);
+    if (isOpen) {
+      setTo(initialTo);
+      setSubject(initialSubject);
+      setBody(initialBody);
+      setErrorMsg(null);
+    }
+  }
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
     if (!to.trim()) {
-      alert("Please specify a recipient email address.");
+      setErrorMsg("Please specify a recipient email address.");
       return;
     }
-    onSend({ to, subject, body });
-    setTo("");
-    setSubject("");
-    setBody("");
-    onClose();
+    setIsSending(true);
+    try {
+      const ok = await onSend({ to: to.trim(), subject: subject.trim(), body });
+      if (ok) {
+        setTo("");
+        setSubject("");
+        setBody("");
+        onClose();
+      } else {
+        setErrorMsg(
+          "Message was not sent because outbound delivery is unavailable. Your draft has been preserved."
+        );
+      }
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
     <div className="fixed bottom-0 right-8 w-[580px] max-w-[calc(100vw-32px)] bg-white rounded-t-lg shadow-2xl border border-[#edebe9] z-50 flex flex-col overflow-hidden text-xs">
-      {/* Header Bar */}
       <div className="h-[40px] bg-[#dc2626] text-white flex items-center justify-between px-3 select-none">
         <span className="font-semibold text-xs truncate">
           {subject ? subject : "New message"}
         </span>
         <div className="flex items-center space-x-1">
           <button
+            type="button"
             onClick={() => setMinimized(!minimized)}
-            className="p-1 hover:bg-[#b91c1c] rounded transition-colors"
+            className="p-1 hover:bg-[#b91c1c] rounded transition-colors cursor-pointer"
             title="Minimize"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 hover:bg-[#b91c1c] rounded transition-colors"
+            className="p-1 hover:bg-[#b91c1c] rounded transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-3.5 h-3.5" />
@@ -88,29 +101,39 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
       </div>
 
       {!minimized && (
-        <form onSubmit={handleSubmit} className="flex flex-col h-[420px]">
-          {/* Top Info: From */}
+        <form onSubmit={handleSubmit} className="flex flex-col h-[440px]">
+          <div className="px-4 py-2 bg-amber-50 border-b border-amber-200 text-amber-900 flex items-center gap-2 text-[11px]">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+            <span>
+              Outbound SMTP transport is not configured on this server. Sending will fail and preserve your draft.
+            </span>
+          </div>
+
+          {errorMsg && (
+            <div className="px-4 py-2 bg-rose-50 border-b border-rose-200 text-rose-700 text-[11px]">
+              {errorMsg}
+            </div>
+          )}
+
           <div className="flex items-center px-4 py-2 border-b border-[#edebe9] bg-[#fdfdfd] text-[#605e5c]">
-            <span className="w-12 text-[#a19f9d]">From:</span>
+            <span className="w-14 text-[#a19f9d]">From:</span>
             <span className="font-medium text-[#201f1e]">{currentMailbox}</span>
           </div>
 
-          {/* Recipient Field */}
           <div className="flex items-center px-4 py-2 border-b border-[#edebe9]">
-            <span className="w-12 text-[#605e5c] font-semibold">To:</span>
+            <span className="w-14 text-[#605e5c] font-semibold">To:</span>
             <input
-              type="email"
+              type="text"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              placeholder="Enter recipient email address..."
+              placeholder="recipient@example.com"
               className="flex-1 bg-transparent text-[#201f1e] focus:outline-none"
               required
             />
           </div>
 
-          {/* Subject Field */}
           <div className="flex items-center px-4 py-2 border-b border-[#edebe9]">
-            <span className="w-12 text-[#605e5c] font-semibold">Subject:</span>
+            <span className="w-14 text-[#605e5c] font-semibold">Subject:</span>
             <input
               type="text"
               value={subject}
@@ -120,7 +143,6 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             />
           </div>
 
-          {/* Body Area */}
           <div className="flex-1 p-4 overflow-y-auto">
             <textarea
               value={body}
@@ -130,64 +152,27 @@ export const ComposeModal: React.FC<ComposeModalProps> = ({
             />
           </div>
 
-          {/* Formatting & Action Footer */}
           <div className="p-3 bg-[#fdfdfd] border-t border-[#edebe9] flex items-center justify-between">
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               <button
                 type="submit"
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold rounded text-xs transition-colors shadow-xs"
+                disabled={isSending}
+                className="flex items-center gap-1.5 px-4 py-1.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white font-semibold rounded text-xs transition-colors shadow-xs cursor-pointer disabled:opacity-60"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Send</span>
+                <span>{isSending ? "Attempting..." : "Send"}</span>
               </button>
-
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3 py-1.5 text-[#605e5c] hover:bg-[#edebe9] rounded transition-colors"
+                className="px-3 py-1.5 text-[#605e5c] hover:bg-[#edebe9] rounded transition-colors cursor-pointer"
               >
-                Discard
+                Close
               </button>
             </div>
-
-            {/* Quick formatting icons */}
-            <div className="flex items-center space-x-1 text-[#605e5c]">
-              <button
-                type="button"
-                className="p-1.5 hover:bg-[#edebe9] rounded"
-                title="Attach file"
-              >
-                <Paperclip className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                className="p-1.5 hover:bg-[#edebe9] rounded"
-                title="Bold"
-              >
-                <Bold className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                className="p-1.5 hover:bg-[#edebe9] rounded"
-                title="Italic"
-              >
-                <Italic className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                className="p-1.5 hover:bg-[#edebe9] rounded"
-                title="Underline"
-              >
-                <Underline className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                className="p-1.5 hover:bg-[#edebe9] rounded"
-                title="List"
-              >
-                <List className="w-4 h-4" />
-              </button>
-            </div>
+            <span className="text-[10px] text-slate-400">
+              Plain-text composer (attachments disabled)
+            </span>
           </div>
         </form>
       )}

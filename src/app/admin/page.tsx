@@ -15,7 +15,6 @@ import {
   Shield,
   KeyRound,
   Globe,
-  Settings,
   Plus,
   Trash2,
   Check,
@@ -31,37 +30,24 @@ import {
   Lock,
   Unlock,
   ShieldAlert,
-  Download,
   Megaphone,
-  Sliders,
-  AlertTriangle,
   FileSpreadsheet,
   FileText,
   Clock,
   Radio,
   SearchCheck,
-  Code,
-  FileCode,
   CheckCircle2,
-  BarChart3,
   ExternalLink,
-  Sparkles,
-  Smartphone,
-  Gauge,
-  HelpCircle,
 } from "lucide-react";
 import { User, Mailbox, Email, SystemStats, SystemBroadcast, AuditLog } from "@/lib/types";
+import { sanitizeEmailHtml } from "@/lib/sanitize";
 
 type AdminTab = "dashboard" | "users" | "emails" | "tokens" | "bulk" | "broadcast" | "seo" | "audit" | "domains" | "api";
 type SeoSubTab = "score" | "onpage" | "technical" | "schema" | "rank_help";
 
 function getAdminHeaders() {
-  const token =
-    (typeof window !== "undefined" && sessionStorage.getItem("inlook_admin_token")) ||
-    "inlook_sentinel_master_auth";
   return {
     "Content-Type": "application/json",
-    "x-inlook-admin-token": token,
   };
 }
 
@@ -69,8 +55,19 @@ export default function AdminPage() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
+  const [adminMfaCode, setAdminMfaCode] = useState("");
+  const [adminMfaRequired, setAdminMfaRequired] = useState(false);
   const [authError, setAuthError] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+
+  // Admin MFA Enrollment State
+  const [adminMfaEnabled, setAdminMfaEnabled] = useState<boolean>(false);
+  const [mfaSetupSecret, setMfaSetupSecret] = useState<string | null>(null);
+  const [mfaSetupUri, setMfaSetupUri] = useState<string | null>(null);
+  const [mfaRecoveryCodes, setMfaRecoveryCodes] = useState<string[]>([]);
+  const [mfaVerifyInput, setMfaVerifyInput] = useState<string>("");
+  const [mfaDisablePassword, setMfaDisablePassword] = useState<string>("");
+  const [mfaDisableCode, setMfaDisableCode] = useState<string>("");
 
   // Admin Dashboard State
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
@@ -83,7 +80,7 @@ export default function AdminPage() {
     activeToday: 0,
   });
   const [users, setUsers] = useState<User[]>([]);
-  const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
+  const [, setMailboxes] = useState<Mailbox[]>([]);
   const [emails, setEmails] = useState<Email[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [linkedAccounts, setLinkedAccounts] = useState<
@@ -137,14 +134,19 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    try {
-      const storedAuth = sessionStorage.getItem("inlook_admin_auth");
-      if (storedAuth === "true") {
-        setIsAdminAuthenticated(true);
-      }
-    } catch {
-      // ignore
-    }
+    let active = true;
+    fetch("/api/auth", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.authenticated && data.user?.role === "admin") {
+          setIsAdminAuthenticated(true);
+          setAdminMfaEnabled(Boolean(data.user.mfaEnabled));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
@@ -160,11 +162,18 @@ export default function AdminPage() {
           action: "login",
           email: adminEmail.trim(),
           password: adminPassword,
+          ...(adminMfaRequired && adminMfaCode.trim() ? { mfaCode: adminMfaCode.trim() } : {}),
         }),
       });
 
-      const data = await res.json();
-      if (!data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (data.mfaRequired) {
+        setAdminMfaRequired(true);
+        setAuthError(data.error || "Enter your 6-digit authenticator code or recovery code.");
+        setIsAuthenticating(false);
+        return;
+      }
+      if (!res.ok || !data.success) {
         setAuthError(data.error || "Invalid administrator credentials.");
         setIsAuthenticating(false);
         return;
@@ -176,10 +185,9 @@ export default function AdminPage() {
         return;
       }
 
-      if (data.adminToken) {
-        sessionStorage.setItem("inlook_admin_token", data.adminToken);
-      }
-      sessionStorage.setItem("inlook_admin_auth", "true");
+      setAdminMfaEnabled(Boolean(data.user.mfaEnabled));
+      setAdminMfaRequired(false);
+      setAdminMfaCode("");
       setIsAdminAuthenticated(true);
       setIsAuthenticating(false);
     } catch {
@@ -188,8 +196,18 @@ export default function AdminPage() {
     }
   };
 
-  const handleLockAdmin = () => {
+  const handleLockAdmin = async () => {
+    try {
+      await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } catch {
+      // ignore
+    }
     sessionStorage.removeItem("inlook_admin_auth");
+    sessionStorage.removeItem("inlook_admin_token");
     setIsAdminAuthenticated(false);
     setAdminPassword("");
   };
@@ -198,20 +216,16 @@ export default function AdminPage() {
     if (!isAdminAuthenticated) return;
     setIsRefreshing(true);
     try {
-      const activeToken =
-        (typeof window !== "undefined" && sessionStorage.getItem("inlook_admin_token")) ||
-        "inlook_sentinel_master_auth";
-      const headers = { "x-inlook-admin-token": activeToken };
       const [statsRes, usersRes, mailboxesRes, emailsRes, broadcastRes, auditRes, linkedRes, analyticsRes, secRes] = await Promise.all([
-        fetch("/api/admin?type=stats", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=users", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=mailboxes", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=emails", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=broadcast", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=audit_logs", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=linked_accounts", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=analytics", { headers }).then((r) => r.json()),
-        fetch("/api/admin?type=security_config", { headers }).then((r) => r.json()),
+        fetch("/api/admin?type=stats", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=users", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=mailboxes", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=emails&limit=100", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=broadcast", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=audit_logs", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=linked_accounts", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=analytics", { cache: "no-store" }).then((r) => r.json()),
+        fetch("/api/admin?type=security_config", { cache: "no-store" }).then((r) => r.json()),
       ]);
 
       if (statsRes.success) setStats(statsRes.stats);
@@ -240,7 +254,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (isAdminAuthenticated) {
-      fetchData();
+      const id = setTimeout(() => {
+        void fetchData();
+      }, 0);
+      return () => clearTimeout(id);
     }
   }, [isAdminAuthenticated, fetchData]);
 
@@ -263,13 +280,15 @@ export default function AdminPage() {
           broadcastType,
         }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setBroadcast(data.broadcast);
         showToast("System announcement banner updated live across all inboxes!");
+      } else {
+        showToast(data.error || "Failed to update broadcast banner.");
       }
     } catch {
-      // ignore
+      showToast("Network error updating broadcast banner.");
     }
   };
 
@@ -348,7 +367,7 @@ export default function AdminPage() {
   const handleToggleUserStatus = async (user: User) => {
     const nextStatus = user.status === "active" ? "suspended" : "active";
     try {
-      await fetch("/api/admin", {
+      const res = await fetch("/api/admin", {
         method: "POST",
         headers: getAdminHeaders(),
         body: JSON.stringify({
@@ -357,28 +376,38 @@ export default function AdminPage() {
           status: nextStatus,
         }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        showToast(data.error || "Failed to update user status.");
+        return;
+      }
       setUsers((prev) =>
         prev.map((u) => (u.id === user.id ? { ...u, status: nextStatus } : u))
       );
       showToast(`User status set to ${nextStatus}`);
     } catch {
-      // ignore
+      showToast("Network error updating user status.");
     }
   };
 
   const handleDeleteUser = async (userId: string) => {
     if (!confirm("Are you sure you want to delete this user account?")) return;
     try {
-      await fetch("/api/admin", {
+      const res = await fetch("/api/admin", {
         method: "POST",
         headers: getAdminHeaders(),
         body: JSON.stringify({ action: "delete_user", userId }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        showToast(data.error || "Failed to delete user.");
+        return;
+      }
       setUsers((prev) => prev.filter((u) => u.id !== userId));
       showToast("Account removed");
       fetchData();
     } catch {
-      // ignore
+      showToast("Network error deleting user.");
     }
   };
 
@@ -386,7 +415,7 @@ export default function AdminPage() {
     e.preventDefault();
     if (!newBoxAddress.trim()) return;
     try {
-      await fetch("/api/admin", {
+      const res = await fetch("/api/admin", {
         method: "POST",
         headers: getAdminHeaders(),
         body: JSON.stringify({
@@ -394,12 +423,17 @@ export default function AdminPage() {
           address: newBoxAddress.trim(),
         }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        showToast(data.error || "Failed to create mailbox.");
+        return;
+      }
       setNewBoxAddress("");
       setIsAddBoxOpen(false);
       showToast("New mailbox activated");
       fetchData();
     } catch {
-      // ignore
+      showToast("Network error creating mailbox.");
     }
   };
 
@@ -492,6 +526,23 @@ export default function AdminPage() {
                   <Lock className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2" />
                 </div>
               </div>
+
+              {adminMfaRequired && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Authenticator / Recovery Code
+                  </label>
+                  <input
+                    type="text"
+                    value={adminMfaCode}
+                    onChange={(e) => setAdminMfaCode(e.target.value)}
+                    placeholder="123456 or XXXXX-XXXXX"
+                    autoComplete="one-time-code"
+                    className="w-full h-[40px] px-3 bg-slate-900/80 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                    required
+                  />
+                </div>
+              )}
 
               <div className="pt-2">
                 <button
@@ -999,22 +1050,22 @@ export default function AdminPage() {
                 </div>
 
                 <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900">Admin Security &amp; Master Password</h3>
+                  <h3 className="text-sm font-bold text-slate-900">Admin Security &amp; Password</h3>
                   <p className="text-xs text-slate-500">
-                    Change the master admin API/console password stored in MySQL. Only administrators can access this panel.
+                    Change the administrator password (min 10 characters). Other active sessions are revoked immediately.
                   </p>
                   <div className="flex gap-2">
                     <input
                       type="password"
                       value={newAdminPass}
                       onChange={(e) => setNewAdminPass(e.target.value)}
-                      placeholder="Enter new master password (min 6 chars)"
+                      placeholder="Enter new admin password (min 10 chars)"
                       className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-red-500"
                     />
                     <button
                       onClick={async () => {
-                        if (newAdminPass.trim().length < 6) {
-                          showToast("Password must be at least 6 characters");
+                        if (newAdminPass.trim().length < 10) {
+                          showToast("Password must be at least 10 characters");
                           return;
                         }
                         const res = await fetch("/api/admin", {
@@ -1023,9 +1074,8 @@ export default function AdminPage() {
                           body: JSON.stringify({ action: "change_admin_password", newPassword: newAdminPass.trim() }),
                         }).then((r) => r.json());
                         if (res.success) {
-                          sessionStorage.setItem("inlook_admin_token", newAdminPass.trim());
                           setNewAdminPass("");
-                          showToast("Admin master password updated in MySQL!");
+                          showToast("Admin password updated and other sessions revoked!");
                         } else {
                           showToast(res.error || "Failed to update password");
                         }
@@ -1034,6 +1084,170 @@ export default function AdminPage() {
                     >
                       Update Password
                     </button>
+                  </div>
+
+                  {/* Admin TOTP MFA Enrollment & Recovery UI */}
+                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-900">Two-Factor Authentication (TOTP MFA)</h4>
+                        <p className="text-[11px] text-slate-500">
+                          Protect administrator login with an authenticator app and single-use recovery codes.
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          adminMfaEnabled
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {adminMfaEnabled ? "Enabled" : "Not Enabled"}
+                      </span>
+                    </div>
+
+                    {!adminMfaEnabled && !mfaSetupSecret && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await fetch("/api/auth", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ action: "mfa_setup" }),
+                          });
+                          const data = await res.json().catch(() => ({}));
+                          if (!res.ok || !data.success) {
+                            showToast(data.error || "Failed to start MFA setup.");
+                            return;
+                          }
+                          setMfaSetupSecret(data.manualSecret);
+                          setMfaSetupUri(data.otpauthUrl);
+                          setMfaRecoveryCodes(Array.isArray(data.recoveryCodes) ? data.recoveryCodes : []);
+                          showToast("Scan or copy secret, save recovery codes, then verify a 6-digit code.");
+                        }}
+                        className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold cursor-pointer"
+                      >
+                        Set Up Admin MFA
+                      </button>
+                    )}
+
+                    {mfaSetupSecret && !adminMfaEnabled && (
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
+                        <div>
+                          <div className="text-[10px] font-bold uppercase text-slate-500">Manual Secret Key</div>
+                          <code className="block mt-0.5 font-mono text-slate-900 break-all">{mfaSetupSecret}</code>
+                        </div>
+                        {mfaSetupUri && (
+                          <div>
+                            <div className="text-[10px] font-bold uppercase text-slate-500">otpauth URI</div>
+                            <code className="block mt-0.5 font-mono text-[10px] text-slate-600 break-all">{mfaSetupUri}</code>
+                          </div>
+                        )}
+                        {mfaRecoveryCodes.length > 0 && (
+                          <div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase text-slate-500">One-Time Recovery Codes (Save Now)</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard.writeText(mfaRecoveryCodes.join("\n"));
+                                  showToast("Recovery codes copied!");
+                                }}
+                                className="text-[10px] text-red-600 hover:underline font-semibold cursor-pointer"
+                              >
+                                Copy All
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1 mt-1 font-mono text-[11px] bg-white p-2 border border-slate-200 rounded">
+                              {mfaRecoveryCodes.map((c) => (
+                                <span key={c}>{c}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="flex gap-2 pt-1">
+                          <input
+                            type="text"
+                            value={mfaVerifyInput}
+                            onChange={(e) => setMfaVerifyInput(e.target.value)}
+                            placeholder="Enter 6-digit code"
+                            className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await fetch("/api/auth", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ action: "mfa_verify_enable", code: mfaVerifyInput.trim() }),
+                              });
+                              const data = await res.json().catch(() => ({}));
+                              if (!res.ok || !data.success) {
+                                showToast(data.error || "Invalid verification code.");
+                                return;
+                              }
+                              setAdminMfaEnabled(true);
+                              setMfaSetupSecret(null);
+                              setMfaSetupUri(null);
+                              setMfaRecoveryCodes([]);
+                              setMfaVerifyInput("");
+                              showToast("Admin MFA enabled successfully!");
+                            }}
+                            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold cursor-pointer"
+                          >
+                            Verify &amp; Enable
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {adminMfaEnabled && (
+                      <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
+                        <div className="text-[11px] font-semibold text-slate-700">Disable MFA (requires password + TOTP/recovery code)</div>
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            type="password"
+                            value={mfaDisablePassword}
+                            onChange={(e) => setMfaDisablePassword(e.target.value)}
+                            placeholder="Current password"
+                            className="flex-1 min-w-[140px] px-3 py-1.5 bg-white border border-slate-300 rounded text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={mfaDisableCode}
+                            onChange={(e) => setMfaDisableCode(e.target.value)}
+                            placeholder="6-digit or recovery code"
+                            className="flex-1 min-w-[140px] px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await fetch("/api/auth", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  action: "mfa_disable",
+                                  password: mfaDisablePassword,
+                                  code: mfaDisableCode.trim(),
+                                }),
+                              });
+                              const data = await res.json().catch(() => ({}));
+                              if (!res.ok || !data.success) {
+                                showToast(data.error || "Failed to disable MFA.");
+                                return;
+                              }
+                              setAdminMfaEnabled(false);
+                              setMfaDisablePassword("");
+                              setMfaDisableCode("");
+                              showToast("Admin MFA disabled.");
+                            }}
+                            className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-bold cursor-pointer"
+                          >
+                            Disable MFA
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1402,7 +1616,7 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
                         <td className="py-3.5 px-4 text-slate-500 text-[11px]">
                           <div>Joined: {new Date(u.createdAt).toLocaleDateString()}</div>
                           <div className="text-[10px] text-slate-400">
-                            Last seen: {(u as any).lastLogin ? new Date((u as any).lastLogin).toLocaleString() : new Date(u.createdAt).toLocaleString()}
+                            Last seen: {u.lastLogin ? new Date(u.lastLogin).toLocaleString() : new Date(u.createdAt).toLocaleString()}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-1">
@@ -2247,9 +2461,9 @@ Sitemap: https://inlooklive.com/sitemap.xml`}
               {selectedAdminEmail.bodyHtml ? (
                 <iframe
                   title="Admin Email Preview"
-                  sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                  sandbox="allow-popups allow-popups-to-escape-sandbox"
                   className="w-full min-h-[400px] border border-slate-200 rounded-lg bg-white"
-                  srcDoc={selectedAdminEmail.bodyHtml}
+                  srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#1e293b;background:#ffffff;margin:0;padding:16px;}</style></head><body>${sanitizeEmailHtml(selectedAdminEmail.bodyHtml)}</body></html>`}
                 />
               ) : (
                 <pre className="whitespace-pre-wrap text-xs text-slate-700 font-sans">

@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ==============================================================
+# Created & Owned by: officialum1
+# Suite: umiskills
+# Project: InlookLive.com (Hardened Local Documentation)
+# ==============================================================
 
-## Getting Started
+# InlookLive.com
 
-First, run the development server:
+Private webmail platform built with Next.js 16 (App Router) and TypeScript.
+
+> **Security notice:** Outbound SMTP delivery and external Gmail/Microsoft OAuth account linking are currently **disabled** until real verified transport, provider OAuth consent, and encrypted server-side token storage are configured.
+
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and configure values locally (never commit real secrets).
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+
+## Storage & Persistence
+
+- **MySQL mode (recommended for multi-instance):** Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, and `MYSQL_PASSWORD`. Tables are created automatically on first request.
+- **Local JSON mode (single instance/dev):** When MySQL env vars are omitted, state is persisted atomically to `data/mail_store.json` (or `INLOOK_DATA_DIR`). Disk write failures throw explicit errors.
+
+## Inbound Worker Prerequisites
+
+The Cloudflare Email Worker (`cloudflare-worker/email-worker.js`) requires:
+- `INLOOK_WORKER_SECRET` (must match the server's `INLOOK_WORKER_SECRET`)
+- `INLOOK_WEBHOOK_URL` (defaults to `https://inlooklive.com/api/emails`)
+
+Plain text fallback bodies are HTML-escaped, a deterministic `providerMessageId` is generated for idempotent deduplication, and non-2xx responses throw so the worker never silently drops failures.
+
+## Verification & Tests
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Isolated dummy-data security & persistence regression tests
+npm test
+
+# Type check
+npx tsc --noEmit --incremental false
+
+# Lint
+npm run lint
+
+# Production build (webpack)
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Backup & Restore
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Local JSON:** Back up `data/mail_store.json` and `data/sessions.json` while the server is stopped.
+- **MySQL:** Use `mysqldump` for logical backups and verify restore into an isolated test database before production changes.

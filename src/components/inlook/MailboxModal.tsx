@@ -12,11 +12,7 @@ import {
   Mail,
   Copy,
   Check,
-  Plus,
-  Sparkles,
   Terminal,
-  ShieldCheck,
-  ArrowRight,
   Globe,
 } from "lucide-react";
 import { Mailbox } from "@/lib/types";
@@ -37,10 +33,7 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
   mailboxes,
   currentMailbox,
   onSelectMailbox,
-  onGenerateNew,
-  onCreateCustom,
 }) => {
-  const [customInput, setCustomInput] = useState("");
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [activeTab, setActiveTab] = useState<"switch" | "api">("switch");
 
@@ -61,13 +54,6 @@ export const MailboxModal: React.FC<MailboxModalProps> = ({
     navigator.clipboard.writeText(currentMailbox);
     setCopiedAddress(true);
     setTimeout(() => setCopiedAddress(false), 2000);
-  };
-
-  const handleCustomSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customInput.trim()) return;
-    onCreateCustom(customInput.trim());
-    setCustomInput("");
   };
 
   return (

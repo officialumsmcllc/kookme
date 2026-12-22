@@ -39,6 +39,30 @@ export interface Email {
   category: EmailCategory;
   otpCode?: string;
   verificationLink?: string;
+  providerMessageId?: string;
+  deliveryStatus?: "received" | "queued" | "sent" | "failed" | "local_only";
+  attachments?: EmailAttachment[];
+}
+
+export interface EmailSummary {
+  id: string;
+  mailbox: string;
+  fromName: string;
+  fromEmail: string;
+  toEmail: string;
+  subject: string;
+  preview: string;
+  date: string;
+  unread: boolean;
+  flagged: boolean;
+  pinned: boolean;
+  folder: EmailFolder;
+  category: EmailCategory;
+  hasOtp?: boolean;
+  otpCode?: string;
+  verificationLink?: string;
+  providerMessageId?: string;
+  deliveryStatus?: Email["deliveryStatus"];
   attachments?: EmailAttachment[];
 }
 
@@ -52,6 +76,7 @@ export interface Mailbox {
   syncStatus?: "connected" | "needs_token" | "error";
   lastError?: string;
   ownerEmail?: string;
+  ownerUserId?: string;
 }
 
 export interface User {
@@ -63,6 +88,11 @@ export interface User {
   createdAt: string;
   status: "active" | "suspended";
   lastLogin?: string;
+  mfaEnabled?: boolean;
+  mfaSecretEnc?: string;
+  mfaRecoveryHashes?: string[];
+  mfaPendingSecretEnc?: string;
+  mfaPendingRecoveryHashes?: string[];
 }
 
 export interface SystemStats {
@@ -70,7 +100,7 @@ export interface SystemStats {
   totalMailboxes: number;
   totalEmails: number;
   totalOtps: number;
-  activeToday: number;
+  activeToday: number | null;
 }
 
 export interface SystemBroadcast {

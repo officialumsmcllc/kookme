@@ -18,7 +18,6 @@ import {
   Archive,
   Star,
   Plus,
-  FolderOpen,
 } from "lucide-react";
 import { EmailFolder, Mailbox } from "@/lib/types";
 

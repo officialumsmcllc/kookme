@@ -6,7 +6,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Shield, ArrowLeft, Mail, Lock, CheckCircle2, EyeOff, Server, FileText } from "lucide-react";
+import { Shield, ArrowLeft, Mail, Lock, CheckCircle2, EyeOff } from "lucide-react";
 
 export const metadata = {
   title: "Privacy Policy - InlookLive.com",
@@ -98,7 +98,7 @@ export default function PrivacyPolicyPage() {
               <h2 className="text-lg font-bold text-slate-900">2. Information We Collect</h2>
               <p>We collect only the bare minimum information necessary to provide reliable email delivery and account security:</p>
               <ul className="list-disc pl-5 space-y-1.5 text-slate-600">
-                <li><strong>Account Credentials:</strong> Your username (`@inlooklive.com`), secure password hash (salted and hashed via bcrypt/argon2), and account creation timestamp.</li>
+                <li><strong>Account Credentials:</strong> Your handle (`@inlooklive.com`), a salted `scrypt` password hash (no plaintext passwords stored), and account creation timestamp.</li>
                 <li><strong>Email Communications:</strong> Inbound and outbound message payloads (subject, sender, recipient, body text/HTML, attachments) required for display in your personal webmail inbox.</li>
                 <li><strong>Technical Telemetry:</strong> Anonymized server logs including request timestamps, IP routing coordinates (for DDoS defense and rate limiting), and MX delivery status codes.</li>
               </ul>
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">4. Data Retention &amp; Permanent Inboxes</h2>
               <p>
-                InlookLive is a <strong>permanent webmail platform</strong> (not a disposable temp mail). Your mailboxes, folders, flagged messages, and inbox state are retained in your private account until you explicitly choose to delete them. You maintain full sovereignty over your mailbox lifecycle.
+                InlookLive is designed as a persistent webmail platform. In MySQL-backed deployments, mailboxes and messages are retained until explicitly deleted or purged; in local-only mode they are saved to the local JSON snapshot. Outbound SMTP delivery is currently disabled until configured.
               </p>
             </section>
 
@@ -137,7 +137,7 @@ export default function PrivacyPolicyPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-bold text-slate-900">6. User Rights &amp; Account Deletion</h2>
               <p>
-                You have the right to purge individual emails, empty your Deleted Items folder, or request complete account termination at any time. When an account is terminated, associated mailbox records and stored emails are permanently deleted from database clusters during scheduled maintenance cycles.
+                You may delete individual messages or purge stored emails through supported actions. Account termination deletes the user record and associated mailbox messages from the active store (and within a transaction when MySQL is enabled). Backup retention depends on the deployment operator.
               </p>
             </section>
 

@@ -1,105 +1,135 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookLive.com (Outlook-Style Webmail Platform)
+ * Project: InlookLive.com (Admin API - Role & Session Protected)
  * ============================================================== */
 
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { mailStore, PRIMARY_DOMAIN } from "@/lib/mail-store";
-import { getLinkedAccounts, hydrateLinkedAccountsFromMysql, syncHotmailAccount } from "@/lib/hotmail-sync";
-import { getSettingMysql, upsertSettingMysql, getAnalyticsSummaryMysql } from "@/lib/mysql-db";
+import {
+  resolveAuthContext,
+  revokeAllUserSessions,
+  isClientIpBlocked,
+  StoredApiKey,
+} from "@/lib/auth-session";
+import { sha256Hex } from "@/lib/security";
+import { getLinkedAccounts, hydrateLinkedAccountsFromMysql } from "@/lib/hotmail-sync";
+import {
+  getSettingMysql,
+  upsertSettingMysql,
+  getAnalyticsSummaryMysql,
+  isMysqlEnabled,
+  checkMysqlHealth,
+} from "@/lib/mysql-db";
 
-const DEFAULT_ADMIN_SECRET = process.env.ADMIN_SECRET || "inlook_sentinel_master_auth";
-
-async function getActiveAdminPassword(): Promise<string> {
-  try {
-    const dbPass = await getSettingMysql<string>("admin_password");
-    if (dbPass && typeof dbPass === "string" && dbPass.trim().length > 0) {
-      return dbPass.trim();
-    }
-  } catch {
-    // fallback to default
+async function requireAdminSession(request: NextRequest) {
+  if (await isClientIpBlocked(request)) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        { success: false, error: "Access denied: IP is blocked." },
+        { status: 403 }
+      ),
+    };
   }
-  return DEFAULT_ADMIN_SECRET;
+  const auth = await resolveAuthContext(request);
+  if (!auth.authenticated || auth.type !== "session" || auth.role !== "admin" || !auth.userId) {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        { success: false, error: "Unauthorized: Active administrator session required." },
+        { status: 401 }
+      ),
+    };
+  }
+  const adminUser = mailStore.getUserById(auth.userId);
+  if (!adminUser || adminUser.role !== "admin" || adminUser.status === "suspended") {
+    return {
+      ok: false as const,
+      response: NextResponse.json(
+        { success: false, error: "Forbidden: Administrator account is inactive." },
+        { status: 403 }
+      ),
+    };
+  }
+  return { ok: true as const, auth, adminUser };
 }
 
 export async function GET(request: NextRequest) {
   try {
+    await mailStore.ensureReady();
     const { searchParams } = new URL(request.url);
     const type = searchParams.get("type") || "stats";
 
-    // Public broadcast banner can be fetched without auth (for webmail top bar)
+    // Public broadcast banner can be fetched without admin auth
     if (type === "broadcast") {
-      const broadcast = mailStore.getBroadcast();
       return NextResponse.json({
         success: true,
-        broadcast,
+        broadcast: mailStore.getBroadcast(),
       });
     }
 
-    // Security Gate: All telemetry, user dumps, and audit trails require admin token
-    const activePass = await getActiveAdminPassword();
-    const token = request.headers.get("x-inlook-admin-token") || request.headers.get("authorization");
-    if (token !== activePass && token !== `Bearer ${activePass}`) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized: Inlook Sentinel administrator authorization required." },
-        { status: 401 }
-      );
+    // Public health check (no secrets or PII)
+    if (type === "health") {
+      const dbHealth = await checkMysqlHealth();
+      const storage = mailStore.getStorageHealth();
+      return NextResponse.json({
+        success: true,
+        storage: {
+          diskHealthy: storage.diskHealthy,
+          mysqlEnabled: dbHealth.enabled,
+          mysqlHealthy: dbHealth.enabled ? dbHealth.ok : null,
+        },
+        outboundTransportConfigured: false,
+      });
     }
+
+    const gate = await requireAdminSession(request);
+    if (!gate.ok) return gate.response;
 
     if (type === "stats") {
       const stats = mailStore.getSystemStats();
+      const dbHealth = await checkMysqlHealth();
       return NextResponse.json({
         success: true,
         stats,
         domain: PRIMARY_DOMAIN,
-        uptime: "99.98%",
-        dnsStatus: "Configured & Active",
+        storageStatus: dbHealth.enabled
+          ? dbHealth.ok
+            ? "mysql_connected"
+            : "mysql_error"
+          : "local_disk",
+        monitoringAvailable: false,
       });
     }
 
     if (type === "users") {
       const users = mailStore.getUsers();
-      return NextResponse.json({
-        success: true,
-        count: users.length,
-        users,
-      });
+      return NextResponse.json({ success: true, count: users.length, users });
     }
 
     if (type === "emails") {
-      const emails = mailStore.getAllEmails();
+      const limit = Math.min(Math.max(parseInt(searchParams.get("limit") || "100", 10), 1), 200);
+      const offset = Math.max(parseInt(searchParams.get("offset") || "0", 10), 0);
+      const emails = mailStore.getAllEmails(limit, offset);
       return NextResponse.json({
         success: true,
         count: emails.length,
+        limit,
+        offset,
         emails,
       });
     }
 
     if (type === "mailboxes") {
       const mailboxes = mailStore.getMailboxes();
-      return NextResponse.json({
-        success: true,
-        count: mailboxes.length,
-        mailboxes,
-      });
-    }
-
-    if (type === "broadcast") {
-      const broadcast = mailStore.getBroadcast();
-      return NextResponse.json({
-        success: true,
-        broadcast,
-      });
+      return NextResponse.json({ success: true, count: mailboxes.length, mailboxes });
     }
 
     if (type === "audit_logs") {
       const logs = mailStore.getAuditLogs();
-      return NextResponse.json({
-        success: true,
-        count: logs.length,
-        logs,
-      });
+      return NextResponse.json({ success: true, count: logs.length, logs });
     }
 
     if (type === "linked_accounts") {
@@ -107,15 +137,11 @@ export async function GET(request: NextRequest) {
         email: acc.email,
         status: acc.status || (acc.refreshToken ? "connected" : "needs_token"),
         hasToken: Boolean(acc.refreshToken),
-        tokenPreview: acc.refreshToken ? `${acc.refreshToken.slice(0, 14)}...` : "None",
-        lastSyncedAt: (acc as any).lastSyncedAt || (acc as any).lastSync || null,
-        error: (acc as any).error || null,
+        tokenPreview: acc.refreshToken ? "Stored (encrypted)" : "None",
+        lastSyncedAt: acc.lastSyncTime ? new Date(acc.lastSyncTime).toISOString() : null,
+        error: acc.lastError || null,
       }));
-      return NextResponse.json({
-        success: true,
-        count: accounts.length,
-        accounts,
-      });
+      return NextResponse.json({ success: true, count: accounts.length, accounts });
     }
 
     if (type === "analytics") {
@@ -124,174 +150,283 @@ export async function GET(request: NextRequest) {
     }
 
     if (type === "security_config") {
-      const apiKeys = (await getSettingMysql<any[]>("api_keys")) || [];
+      if (!isMysqlEnabled()) {
+        return NextResponse.json({
+          success: true,
+          mysqlEnabled: false,
+          apiKeys: [],
+          blockedIps: [],
+          warning: "MySQL is disabled; persistent API keys and IP blocklist require MySQL.",
+        });
+      }
+      const apiKeys = ((await getSettingMysql<StoredApiKey[]>("api_keys")) || []).map(
+        ({ keyHash: _unused, ...rest }) => {
+          void _unused;
+          return rest;
+        }
+      );
       const blockedIps = (await getSettingMysql<string[]>("blocked_ips")) || [];
-      return NextResponse.json({ success: true, apiKeys, blockedIps });
+      return NextResponse.json({ success: true, mysqlEnabled: true, apiKeys, blockedIps });
     }
 
     return NextResponse.json({ success: false, error: "Invalid type" }, { status: 400 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (err) {
+    return NextResponse.json(
+      { success: false, error: err instanceof Error ? err.message : "Admin request failed." },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // Security Gate: All admin mutations require admin authorization token
-    const activePass = await getActiveAdminPassword();
-    const token = request.headers.get("x-inlook-admin-token") || request.headers.get("authorization");
-    if (token !== activePass && token !== `Bearer ${activePass}`) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized: Inlook Sentinel administrator authorization required." },
-        { status: 401 }
-      );
-    }
+    await mailStore.ensureReady();
+    const gate = await requireAdminSession(request);
+    if (!gate.ok) return gate.response;
 
-    const body = await request.json();
-    const { action, userId, status, address, message, broadcastActive, broadcastType, bulkCount, bulkPrefix, purgeType } = body;
+    const actorEmail = gate.adminUser.email;
+    const body = await request.json().catch(() => ({}));
+    const action = typeof body.action === "string" ? body.action : "";
 
     if (action === "verify_admin") {
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ success: true, user: gate.adminUser });
     }
 
     if (action === "change_admin_password") {
-      const newPassword = (body.newPassword || "").trim();
-      if (newPassword.length < 6) {
-        return NextResponse.json({ success: false, error: "Password must be at least 6 characters" }, { status: 400 });
+      const newPassword = typeof body.newPassword === "string" ? body.newPassword.trim() : "";
+      if (newPassword.length < 10) {
+        return NextResponse.json(
+          { success: false, error: "Password must be at least 10 characters." },
+          { status: 400 }
+        );
       }
-      await upsertSettingMysql("admin_password", newPassword);
-      const adminUser = mailStore.getUsers().find((u) => u.role === "admin");
-      if (adminUser) {
-        mailStore.resetUserPassword(adminUser.id, newPassword);
+      const updated = await mailStore.resetUserPassword(gate.adminUser.id, newPassword, actorEmail);
+      if (!updated) {
+        return NextResponse.json({ success: false, error: "Admin account not found." }, { status: 404 });
       }
-      mailStore.addAuditLog("Admin Password Changed", "Master admin password updated in MySQL", "admin@inlooklive.com");
+      revokeAllUserSessions(gate.adminUser.id, gate.auth.sessionTokenHash);
+      await mailStore.addAuditLog(
+        "Admin Password Changed",
+        "Administrator password hash updated and other sessions revoked.",
+        actorEmail
+      );
       return NextResponse.json({ success: true });
     }
 
     if (action === "update_user_status") {
-      const updated = mailStore.updateUserStatus(userId, status);
-      return NextResponse.json({ success: updated });
+      const userId = typeof body.userId === "string" ? body.userId : "";
+      const status = body.status === "suspended" ? "suspended" : body.status === "active" ? "active" : null;
+      if (!userId || !status) {
+        return NextResponse.json({ success: false, error: "Valid userId and status required." }, { status: 400 });
+      }
+      const updated = await mailStore.updateUserStatus(userId, status, actorEmail);
+      if (!updated) {
+        return NextResponse.json({ success: false, error: "User not found." }, { status: 404 });
+      }
+      if (status === "suspended") {
+        revokeAllUserSessions(userId);
+      }
+      return NextResponse.json({ success: true });
     }
 
     if (action === "reset_user_password") {
-      const newPassword = (body.newPassword || "").trim();
-      if (newPassword.length < 4) {
-        return NextResponse.json({ success: false, error: "Password must be at least 4 characters" }, { status: 400 });
+      const userId = typeof body.userId === "string" ? body.userId : "";
+      const newPassword = typeof body.newPassword === "string" ? body.newPassword.trim() : "";
+      if (!userId || newPassword.length < 8) {
+        return NextResponse.json(
+          { success: false, error: "Valid userId and password (min 8 chars) required." },
+          { status: 400 }
+        );
       }
-      const reset = mailStore.resetUserPassword(userId, newPassword);
-      return NextResponse.json({ success: reset });
+      const reset = await mailStore.resetUserPassword(userId, newPassword, actorEmail);
+      if (!reset) {
+        return NextResponse.json({ success: false, error: "User not found." }, { status: 404 });
+      }
+      revokeAllUserSessions(userId);
+      return NextResponse.json({ success: true });
     }
 
     if (action === "delete_user") {
-      const deleted = mailStore.deleteUser(userId);
-      return NextResponse.json({ success: deleted });
+      const userId = typeof body.userId === "string" ? body.userId : "";
+      if (!userId) {
+        return NextResponse.json({ success: false, error: "userId is required." }, { status: 400 });
+      }
+      if (userId === gate.adminUser.id) {
+        return NextResponse.json(
+          { success: false, error: "Cannot delete the active administrator account." },
+          { status: 400 }
+        );
+      }
+      const deleted = await mailStore.deleteUser(userId, actorEmail);
+      if (!deleted) {
+        return NextResponse.json({ success: false, error: "User not found." }, { status: 404 });
+      }
+      revokeAllUserSessions(userId);
+      return NextResponse.json({ success: true });
     }
 
     if (action === "create_mailbox") {
-      const newBox = mailStore.createMailbox(address);
-      return NextResponse.json({ success: true, mailbox: newBox });
+      const address = typeof body.address === "string" ? body.address.trim() : "";
+      const newBox = await mailStore.createMailbox(address || undefined, actorEmail, gate.adminUser.id);
+      return NextResponse.json({ success: true, mailbox: newBox }, { status: 201 });
     }
 
     if (action === "delete_mailbox") {
-      const deleted = mailStore.deleteMailbox(address);
-      return NextResponse.json({ success: deleted });
+      const address = typeof body.address === "string" ? body.address.trim() : "";
+      if (!address) {
+        return NextResponse.json({ success: false, error: "address is required." }, { status: 400 });
+      }
+      const deleted = await mailStore.deleteMailbox(address, actorEmail);
+      if (!deleted) {
+        return NextResponse.json({ success: false, error: "Mailbox not found." }, { status: 404 });
+      }
+      return NextResponse.json({ success: true });
     }
 
     if (action === "set_broadcast") {
-      const broadcast = mailStore.setBroadcast(!!broadcastActive, message || "", broadcastType || "info");
+      const broadcast = await mailStore.setBroadcast(
+        Boolean(body.broadcastActive),
+        typeof body.message === "string" ? body.message : "",
+        body.broadcastType === "warning" || body.broadcastType === "success"
+          ? body.broadcastType
+          : "info",
+        actorEmail
+      );
       return NextResponse.json({ success: true, broadcast });
     }
 
     if (action === "generate_bulk") {
-      const generated = mailStore.generateBulkMailboxes(bulkCount || 10, bulkPrefix || "asset");
-      return NextResponse.json({ success: true, count: generated.length, mailboxes: generated });
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Bulk automated mailbox generation is disabled for security and abuse prevention.",
+        },
+        { status: 403 }
+      );
     }
 
     if (action === "purge_emails") {
-      const result = mailStore.purgeEmails(purgeType || "trash");
+      const purgeType =
+        body.purgeType === "trash" || body.purgeType === "old_otps" || body.purgeType === "all"
+          ? body.purgeType
+          : null;
+      if (!purgeType) {
+        return NextResponse.json({ success: false, error: "Invalid purgeType." }, { status: 400 });
+      }
+      const result = await mailStore.purgeEmails(purgeType, actorEmail);
       return NextResponse.json({ success: true, deletedCount: result.deletedCount });
     }
 
-    if (action === "refresh_linked_account") {
-      const targetEmail = (body.email || "").trim().toLowerCase();
-      const acc = getLinkedAccounts().find((a) => a.email.toLowerCase() === targetEmail);
-      if (!acc) {
-        return NextResponse.json({ success: false, error: "Linked account not found" }, { status: 404 });
-      }
-      const syncRes = await syncHotmailAccount({
-        email: acc.email,
-        password: acc.password,
-        refreshToken: acc.refreshToken,
-      });
-      return NextResponse.json({
-        success: syncRes.success,
-        email: acc.email,
-        syncedCount: syncRes.emails?.length || 0,
-        error: syncRes.success ? null : syncRes.message || "Sync failed",
-      });
-    }
-
-    if (action === "refresh_all_linked") {
-      const accounts = getLinkedAccounts().filter((a) => Boolean(a.refreshToken));
-      let refreshed = 0;
-      let failed = 0;
-      for (const acc of accounts) {
-        const res = await syncHotmailAccount({
-          email: acc.email,
-          password: acc.password,
-          refreshToken: acc.refreshToken,
-        });
-        if (res.success) refreshed++;
-        else failed++;
-      }
-      return NextResponse.json({ success: true, total: accounts.length, refreshed, failed });
+    if (action === "refresh_linked_account" || action === "refresh_all_linked") {
+      void getLinkedAccounts;
+      return NextResponse.json(
+        {
+          success: false,
+          error: "External linked account syncing is disabled pending verified OAuth consent and encryption key configuration.",
+        },
+        { status: 501 }
+      );
     }
 
     if (action === "create_api_key") {
-      const label = (body.label || "Bot Key").trim();
-      const apiKeys = (await getSettingMysql<any[]>("api_keys")) || [];
-      const newKey = {
-        id: `key_${Date.now()}`,
+      if (!isMysqlEnabled()) {
+        return NextResponse.json(
+          { success: false, error: "MySQL must be enabled to create persistent API keys." },
+          { status: 503 }
+        );
+      }
+      const label = typeof body.label === "string" && body.label.trim() ? body.label.trim().slice(0, 80) : "API Key";
+      const scopes = Array.isArray(body.scopes)
+        ? body.scopes.filter((s: unknown): s is string => typeof s === "string")
+        : ["mailboxes:read", "otp:read"];
+      const allowedMailboxes = Array.isArray(body.allowedMailboxes)
+        ? body.allowedMailboxes
+            .filter((m: unknown): m is string => typeof m === "string" && m.includes("@"))
+            .map((m: string) => m.trim().toLowerCase())
+        : undefined;
+      const rawKey = `inlook_sk_${crypto.randomBytes(24).toString("base64url")}`;
+      const record: StoredApiKey = {
+        id: `key_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`,
         label,
-        key: `inlook_live_${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 10)}`,
+        keyHash: sha256Hex(rawKey),
+        keyPreview: `${rawKey.slice(0, 14)}...`,
+        scopes,
+        ownerUserId: gate.adminUser.id,
+        ownerEmail: gate.adminUser.email,
+        allowedMailboxes,
         createdAt: new Date().toISOString(),
       };
-      apiKeys.unshift(newKey);
+      const apiKeys = (await getSettingMysql<StoredApiKey[]>("api_keys")) || [];
+      apiKeys.unshift(record);
       await upsertSettingMysql("api_keys", apiKeys);
-      mailStore.addAuditLog("API Key Created", `Created API key: ${label}`, "admin@inlooklive.com");
-      return NextResponse.json({ success: true, apiKey: newKey });
+      await mailStore.addAuditLog("API Key Created", `Created scoped API key: ${label}`, actorEmail);
+      return NextResponse.json({
+        success: true,
+        apiKey: { ...record, keyHash: undefined, key: rawKey },
+      });
     }
 
     if (action === "revoke_api_key") {
-      const keyId = body.keyId;
-      const apiKeys = ((await getSettingMysql<any[]>("api_keys")) || []).filter((k) => k.id !== keyId);
-      await upsertSettingMysql("api_keys", apiKeys);
-      mailStore.addAuditLog("API Key Revoked", `Revoked API key ${keyId}`, "admin@inlooklive.com");
+      if (!isMysqlEnabled()) {
+        return NextResponse.json(
+          { success: false, error: "MySQL must be enabled to revoke API keys." },
+          { status: 503 }
+        );
+      }
+      const keyId = typeof body.keyId === "string" ? body.keyId : "";
+      if (!keyId) {
+        return NextResponse.json({ success: false, error: "keyId is required." }, { status: 400 });
+      }
+      const apiKeys = (await getSettingMysql<StoredApiKey[]>("api_keys")) || [];
+      const found = apiKeys.find((k) => k.id === keyId);
+      if (!found) {
+        return NextResponse.json({ success: false, error: "API key not found." }, { status: 404 });
+      }
+      const updated = apiKeys.map((k) =>
+        k.id === keyId ? { ...k, revokedAt: new Date().toISOString() } : k
+      );
+      await upsertSettingMysql("api_keys", updated);
+      await mailStore.addAuditLog("API Key Revoked", `Revoked API key ${keyId}`, actorEmail);
       return NextResponse.json({ success: true });
     }
 
     if (action === "block_ip") {
-      const ip = (body.ip || "").trim();
-      if (!ip) return NextResponse.json({ success: false, error: "IP is required" }, { status: 400 });
+      if (!isMysqlEnabled()) {
+        return NextResponse.json(
+          { success: false, error: "MySQL must be enabled to persist blocked IPs." },
+          { status: 503 }
+        );
+      }
+      const ip = typeof body.ip === "string" ? body.ip.trim() : "";
+      if (!ip) return NextResponse.json({ success: false, error: "IP is required." }, { status: 400 });
       const blockedIps = (await getSettingMysql<string[]>("blocked_ips")) || [];
       if (!blockedIps.includes(ip)) {
         blockedIps.unshift(ip);
         await upsertSettingMysql("blocked_ips", blockedIps);
-        mailStore.addAuditLog("IP Blocked", `Blocked IP ${ip}`, "admin@inlooklive.com");
+        await mailStore.addAuditLog("IP Blocked", `Blocked IP ${ip}`, actorEmail);
       }
       return NextResponse.json({ success: true, blockedIps });
     }
 
     if (action === "unblock_ip") {
-      const ip = (body.ip || "").trim();
+      if (!isMysqlEnabled()) {
+        return NextResponse.json(
+          { success: false, error: "MySQL must be enabled to update blocked IPs." },
+          { status: 503 }
+        );
+      }
+      const ip = typeof body.ip === "string" ? body.ip.trim() : "";
       const blockedIps = ((await getSettingMysql<string[]>("blocked_ips")) || []).filter((x) => x !== ip);
       await upsertSettingMysql("blocked_ips", blockedIps);
-      mailStore.addAuditLog("IP Unblocked", `Unblocked IP ${ip}`, "admin@inlooklive.com");
+      await mailStore.addAuditLog("IP Unblocked", `Unblocked IP ${ip}`, actorEmail);
       return NextResponse.json({ success: true, blockedIps });
     }
 
-    return NextResponse.json({ success: false, error: "Unknown action" }, { status: 400 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Unknown action." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { success: false, error: err instanceof Error ? err.message : "Admin mutation failed." },
+      { status: 500 }
+    );
   }
 }

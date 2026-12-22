@@ -13,12 +13,8 @@ import {
   Lock,
   Cpu,
   Server,
-  Zap,
   CheckCircle2,
-  Key,
   Database,
-  Radio,
-  FileCode,
 } from "lucide-react";
 
 export const metadata = {
@@ -40,8 +36,8 @@ export default function SecurityPage() {
     },
     {
       icon: <Database className="w-5 h-5 text-emerald-600" />,
-      title: "Hardened MySQL Partitioning",
-      desc: "Zero memory leak architecture. User accounts, mailboxes, and message payloads are isolated with foreign key cascade guarantees and bcrypt password salts.",
+      title: "Transactional Storage Layer",
+      desc: "User accounts use per-user salted scrypt hashes. When MySQL is enabled, deletions run inside explicit transactions. Local-only development mode uses atomic JSON snapshots.",
     },
     {
       icon: <Server className="w-5 h-5 text-purple-600" />,
@@ -148,11 +144,11 @@ export default function SecurityPage() {
           <ul className="space-y-2.5 text-xs text-slate-600">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span><strong>No Plaintext Passwords:</strong> Passwords are always salted and hashed before persistence.</span>
+              <span><strong>No Plaintext Passwords:</strong> New and reset passwords are hashed with per-user salted <code>scrypt</code> before persistence.</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span><strong>Admin Role Authorization:</strong> Administrative routes (`/admin`) require role validation and master password authentication.</span>
+              <span><strong>Admin Role Authorization:</strong> Administrative routes require an active HttpOnly server session belonging to an admin role account.</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />

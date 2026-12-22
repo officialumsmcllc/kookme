@@ -1,10 +1,20 @@
 /* ==============================================================
  * Created & Owned by: officialum1
  * Suite: umiskills
- * Project: InlookLive.com (GhostMail-Style Cloudflare Email Worker)
+ * Project: InlookLive.com (Hardened Cloudflare Email Worker)
  * ============================================================== */
 
-const INLOOK_WEBHOOK_URL = "https://inlooklive.com/api/emails";
+const DEFAULT_WEBHOOK_URL = "https://inlooklive.com/api/emails";
+const MAX_RAW_BYTES = 2 * 1024 * 1024; // 2 MB cap
+
+function escapeHtml(input) {
+  return String(input || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function decodeQuotedPrintable(input) {
   const unfolded = input.replace(/=\r?\n/g, "");
@@ -68,7 +78,6 @@ function extractBodyParts(rawEmail) {
     const trimmed = part.trim();
     if (!trimmed) continue;
 
-    // Recurse for nested multipart (e.g. multipart/mixed -> multipart/alternative)
     if (/Content-Type:\s*multipart\//i.test(trimmed)) {
       const nested = extractBodyParts(trimmed);
       if (!text && nested.text) text = nested.text;
@@ -86,10 +95,7 @@ function extractBodyParts(rawEmail) {
     let decoded = pBody;
     if (encoding === "base64") {
       decoded = decodeBase64Utf8(pBody);
-    } else if (
-      encoding === "quoted-printable" ||
-      /=3D|=E2=80=|=[0-9A-F]{2}/i.test(pBody)
-    ) {
+    } else if (encoding === "quoted-printable") {
       decoded = decodeQuotedPrintable(pBody);
     }
 
@@ -115,44 +121,75 @@ function parseFromHeader(fromRaw, fallbackFrom) {
   return { name: fromRaw.trim(), email: fallbackFrom || fromRaw.trim() };
 }
 
-export default {
-  async email(message, env, ctx) {
-    try {
-      const rawBuffer = await new Response(message.raw).arrayBuffer();
-      const rawEmail = new TextDecoder("utf-8", { fatal: false }).decode(rawBuffer);
+async function computeFallbackMessageId(mailbox, fromEmail, subject, dateHeader, rawBytes) {
+  const digestInput = new TextEncoder().encode(
+    `${mailbox}|${fromEmail}|${subject}|${dateHeader}|${rawBytes.byteLength}`
+  );
+  const hashBuf = await crypto.subtle.digest("SHA-256", digestInput);
+  const hex = Array.from(new Uint8Array(hashBuf))
+    .slice(0, 12)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return `cf-${hex}`;
+}
 
-      const subject = message.headers.get("subject") || "No Subject";
-      const fromHeader = message.headers.get("from") || "";
-      const parsedFrom = parseFromHeader(fromHeader, message.from);
-      const mailbox = (message.to || "").trim().toLowerCase();
-      const { text, html } = extractBodyParts(rawEmail);
+const worker = {
+  async email(message, env) {
+    const workerSecret = (env && (env.INLOOK_WORKER_SECRET || env.INLOOK_API_KEY)) || "";
+    if (!workerSecret) {
+      throw new Error("INLOOK_WORKER_SECRET is required and missing in worker environment.");
+    }
 
-      const targetUrl = (env && env.INLOOK_WEBHOOK_URL) || INLOOK_WEBHOOK_URL;
-      const headers = { "Content-Type": "application/json" };
-      if (env && env.INLOOK_API_KEY) {
-        headers["x-inlook-api-key"] = env.INLOOK_API_KEY;
+    const rawBuffer = await new Response(message.raw).arrayBuffer();
+    if (rawBuffer.byteLength > MAX_RAW_BYTES) {
+      if (typeof message.setReject === "function") {
+        message.setReject("Message exceeds maximum supported size.");
       }
+      throw new Error("Inbound email exceeds maximum allowed size.");
+    }
 
-      const res = await fetch(targetUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          mailbox,
-          fromName: parsedFrom.name,
-          fromEmail: parsedFrom.email,
-          toEmail: mailbox,
-          subject,
-          bodyText: text || "(Empty body)",
-          bodyHtml: html || `<p>${(text || "").replace(/\n/g, "<br/>")}</p>`,
-          date: new Date().toISOString(),
-        }),
-      });
+    const rawEmail = new TextDecoder("utf-8", { fatal: false }).decode(rawBuffer);
+    const subject = message.headers.get("subject") || "No Subject";
+    const fromHeader = message.headers.get("from") || "";
+    const dateHeader = message.headers.get("date") || new Date().toISOString();
+    const headerMsgId = (message.headers.get("message-id") || "").trim();
+    const parsedFrom = parseFromHeader(fromHeader, message.from);
+    const mailbox = (message.to || "").trim().toLowerCase();
+    const { text, html } = extractBodyParts(rawEmail);
 
-      if (!res.ok) {
-        console.error("InlookLive webhook failed:", res.status, await res.text());
-      }
-    } catch (err) {
-      console.error("Cloudflare Email Worker error:", err);
+    const providerMessageId =
+      headerMsgId || (await computeFallbackMessageId(mailbox, parsedFrom.email, subject, dateHeader, rawBuffer));
+
+    // Escape plain text before wrapping in HTML fallback
+    const safeHtml = html || `<p>${escapeHtml(text || "").replace(/\n/g, "<br/>")}</p>`;
+    const targetUrl = (env && env.INLOOK_WEBHOOK_URL) || DEFAULT_WEBHOOK_URL;
+
+    const res = await fetch(targetUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-inlook-worker-secret": workerSecret,
+      },
+      body: JSON.stringify({
+        mailbox,
+        providerMessageId,
+        fromName: parsedFrom.name,
+        fromEmail: parsedFrom.email,
+        toEmail: mailbox,
+        subject,
+        bodyText: text || "",
+        bodyHtml: safeHtml,
+        date: new Date(dateHeader).toISOString(),
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error("InlookLive webhook delivery failed:", res.status, errText.slice(0, 200));
+      // Throw so Cloudflare retries or records a failure instead of silent drop
+      throw new Error(`Webhook rejected message with HTTP ${res.status}`);
     }
   },
 };
+
+export default worker;

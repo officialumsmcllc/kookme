@@ -17,7 +17,6 @@ import {
   MailOpen,
   KeyRound,
   Shield,
-  ArrowUpDown,
 } from "lucide-react";
 import { Email, EmailCategory } from "@/lib/types";
 

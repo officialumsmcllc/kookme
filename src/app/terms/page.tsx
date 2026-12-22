@@ -6,7 +6,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Scale, ArrowLeft, Mail, AlertTriangle, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Scale, ArrowLeft, Mail, AlertTriangle } from "lucide-react";
 
 export const metadata = {
   title: "Terms of Service - InlookLive.com",

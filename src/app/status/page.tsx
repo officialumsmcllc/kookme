@@ -7,16 +7,10 @@
 import React from "react";
 import Link from "next/link";
 import {
-  Activity,
   ArrowLeft,
   Mail,
   CheckCircle2,
-  Server,
-  Zap,
-  ShieldCheck,
   Clock,
-  Database,
-  Radio,
 } from "lucide-react";
 
 export const metadata = {
@@ -27,39 +21,39 @@ export const metadata = {
 export default function StatusPage() {
   const nodes = [
     {
-      name: "Primary MX Ingestion Cluster",
-      host: "mail1.inlooklive.com",
-      status: "Operational",
-      latency: "16ms",
-      uptime: "99.99%",
+      name: "Inbound Email Worker",
+      host: "cloudflare-worker",
+      status: "Unknown (no live probe)",
+      latency: "N/A",
+      uptime: "Unknown",
     },
     {
-      name: "Sentinel OTP Extraction Engine",
-      host: "sentinel-core-internal",
-      status: "Operational",
-      latency: "42ms",
-      uptime: "100.00%",
+      name: "OTP Pattern Extractor",
+      host: "internal-library",
+      status: "Available",
+      latency: "N/A",
+      uptime: "Unknown",
     },
     {
-      name: "Webmail Client & WebSocket Gateway",
-      host: "inlooklive.com (Edge CDN)",
-      status: "Operational",
-      latency: "12ms",
-      uptime: "99.98%",
+      name: "Webmail UI & API",
+      host: "/api/admin?type=health",
+      status: "Unknown (local mode)",
+      latency: "N/A",
+      uptime: "Unknown",
     },
     {
-      name: "Developer REST API & Webhooks",
-      host: "inlooklive.com/api",
-      status: "Operational",
-      latency: "28ms",
-      uptime: "99.99%",
+      name: "Outbound Email Delivery (SMTP)",
+      host: "not-configured",
+      status: "Unavailable",
+      latency: "N/A",
+      uptime: "0%",
     },
     {
-      name: "MySQL Distributed Storage Cluster",
-      host: "db-primary-isolated",
-      status: "Operational",
-      latency: "8ms",
-      uptime: "100.00%",
+      name: "Database Persistence (MySQL)",
+      host: "configurable",
+      status: "Unknown (unverified)",
+      latency: "N/A",
+      uptime: "Unknown",
     },
   ];
 
@@ -94,21 +88,21 @@ export default function StatusPage() {
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-6 py-12 flex-1 w-full space-y-8">
         {/* Global Banner */}
-        <div className="p-6 bg-emerald-500 text-white rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-6 bg-slate-800 text-white rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-              <CheckCircle2 className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6 text-amber-300" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">All Systems Fully Operational</h1>
-              <p className="text-xs text-emerald-100 mt-0.5">
-                All MX relay nodes, OTP parsers, and webmail endpoints are operating with normal SLA latency.
+              <h1 className="text-lg font-bold">Live Monitoring Not Configured</h1>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Real-time uptime and latency telemetry are unavailable in this environment. Check <code>/api/admin?type=health</code> for local storage health.
               </p>
             </div>
           </div>
-          <div className="text-right font-mono text-xs text-emerald-100 border-t sm:border-t-0 sm:border-l sm:pl-4 border-emerald-400/50 pt-2 sm:pt-0">
-            <div>Global Uptime: <strong>99.99%</strong></div>
-            <div className="text-[10px] text-emerald-200">Refreshed live</div>
+          <div className="text-right font-mono text-xs text-slate-300 border-t sm:border-t-0 sm:border-l sm:pl-4 border-slate-600 pt-2 sm:pt-0">
+            <div>Global Uptime: <strong>Unknown</strong></div>
+            <div className="text-[10px] text-slate-400">No external monitor attached</div>
           </div>
         </div>
 

@@ -18,8 +18,6 @@ import {
   Zap,
   SlidersHorizontal,
   Mail,
-  Shield,
-  Settings,
   LogOut,
   User,
   Server,
@@ -54,7 +52,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onOpenHotmailModal,
   onOpenGoogleOAuthModal,
   onRefresh,
-  onSimulateIncoming,
   isRefreshing,
   soundEnabled,
   onToggleSound,
@@ -182,7 +179,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <button
           onClick={onOpenHotmailModal}
           className="flex items-center gap-1.5 px-3 py-1 bg-white/15 hover:bg-white/25 text-white font-semibold text-xs rounded-lg transition-all shadow-xs cursor-pointer border border-white/30"
-          title="Connect External Hotmail / Outlook to receive OTPs in 1 second"
+          title="Connect your Microsoft account"
         >
           <Mail className="w-3.5 h-3.5 text-white" />
           <span className="hidden sm:inline text-[11px]">Connect Hotmail / Outlook</span>
@@ -265,8 +262,21 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   <Mail className="w-4 h-4 text-red-600" />
                   <span>Connect Hotmail &amp; Outlook</span>
                 </button>
+                {onOpenGoogleOAuthModal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileDropdownOpen(false);
+                      onOpenGoogleOAuthModal();
+                    }}
+                    className="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e] cursor-pointer"
+                  >
+                    <Mail className="w-4 h-4 text-red-600" />
+                    <span>Connect Gmail</span>
+                  </button>
+                )}
                 <Link
-                  href="/login"
+                  href="/login?switch=1"
                   className="flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e]"
                   onClick={() => setProfileDropdownOpen(false)}
                 >
@@ -274,7 +284,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   <span>Switch Account / Sign In</span>
                 </Link>
                 <Link
-                  href="/signup"
+                  href="/signup?switch=1"
                   className="flex items-center gap-2 px-4 py-2 hover:bg-[#f3f2f1] text-[#201f1e]"
                   onClick={() => setProfileDropdownOpen(false)}
                 >

@@ -10,13 +10,6 @@ import {
   Code,
   ArrowLeft,
   Mail,
-  Copy,
-  Terminal,
-  Zap,
-  KeyRound,
-  Inbox,
-  Check,
-  Send,
 } from "lucide-react";
 
 export const metadata = {
@@ -134,27 +127,22 @@ export default function ApiDocsPage() {
               <span className="text-xs text-slate-500 ml-auto hidden sm:inline">Fetch full messages</span>
             </div>
             <p className="text-xs text-slate-600">
-              Returns full email metadata including HTML body, preview, read state, and detected security verification tokens.
+              Returns paginated email summaries (or full bodies when <code>includeBody=true</code>) for an authorized mailbox. Requires an active session cookie or scoped API key (<code>emails:read</code>).
             </p>
 
             <div className="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto">
-              <div className="text-slate-500 mb-2"># Python Automation Snippet</div>
+              <div className="text-slate-500 mb-2"># List Paginated Email Summaries</div>
               <pre className="text-red-300">
-{`import requests, time
+{`import requests
 
-MAILBOX = "mybot@inlooklive.com"
-HEADERS = {"x-inlook-api-key": "YOUR_INLOOK_API_KEY"}
+MAILBOX = "user@inlooklive.com"
+HEADERS = {"x-inlook-api-key": "YOUR_SCOPED_API_KEY"}
 
-# Poll for verification code with 2s interval
-for _ in range(15):
-    res = requests.get(
-        f"https://inlooklive.com/api/otp?mailbox={MAILBOX}",
-        headers=HEADERS,
-    ).json()
-    if res.get("otp"):
-        print(f"Extracted OTP: {res['otp']}")
-        break
-    time.sleep(2)`}
+res = requests.get(
+    f"https://inlooklive.com/api/emails?mailbox={MAILBOX}&folder=inbox&limit=20&offset=0",
+    headers=HEADERS,
+)
+print(res.json())`}
               </pre>
             </div>
           </div>

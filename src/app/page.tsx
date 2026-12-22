@@ -10,25 +10,18 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Mail,
-  Shield,
   KeyRound,
   Zap,
   Lock,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
   Inbox,
-  Clock,
   Code,
   Sliders,
   Check,
   Copy,
-  Terminal,
   ShieldCheck,
   ChevronDown,
-  Layers,
-  HelpCircle,
-  ExternalLink,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -37,14 +30,18 @@ export default function LandingPage() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("inlook_user");
-      if (stored) {
-        setCurrentUser(JSON.parse(stored));
-      }
-    } catch {
-      // ignore
-    }
+    let active = true;
+    fetch("/api/auth", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.authenticated && data.user) {
+          setCurrentUser(data.user);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCopyDemoOtp = () => {
@@ -53,10 +50,21 @@ export default function LandingPage() {
     setTimeout(() => setCopiedDemoOtp(false), 2000);
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    try {
+      await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } catch {
+      // ignore network errors on logout
+    }
     try {
       localStorage.removeItem("inlook_user");
+      localStorage.removeItem("inlook_saved_creds");
       sessionStorage.removeItem("inlook_admin_auth");
+      sessionStorage.removeItem("inlook_admin_token");
     } catch {
       // ignore
     }
